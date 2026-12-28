@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+
+    <meta name="theme-color" content="#101827" />
+
+    <title>My Accounts - MyMoney</title>
+
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/accounts.css" />
+  </head>
+
+  <body>
+    <main class="accounts-page">
+      <header class="accounts-header">
+        <a href="./index.html" class="back-link">←</a>
+
+        <div>
+          <span class="eyebrow">FINANCIAL MANAGEMENT</span>
+          <h1>My Accounts</h1>
+        </div>
+
+        <button id="addAccountTop" class="header-add">+</button>
+      </header>
+
+      <section class="accounts-total-card">
+        <span>Total net balance</span>
+        <h2 id="accountsTotal">Rs. 0.00</h2>
+        <p id="accountsCount">0 accounts</p>
+      </section>
+
+      <section class="accounts-section">
+        <div class="section-heading">
+          <h2>Active accounts</h2>
+        </div>
+
+        <div id="accountsList" class="account-grid"></div>
+
+        <p id="accountsEmpty" class="empty-message" hidden>
+          No accounts yet. Add your first account.
+        </p>
+      </section>
+
+      <section class="accounts-section archived-section">
+        <div class="section-heading">
+          <h2>Archived accounts</h2>
+        </div>
+
+        <div id="archivedList" class="account-grid"></div>
+
+        <p id="archivedEmpty" class="empty-message" hidden>
+          No archived accounts.
+        </p>
+      </section>
+    </main>
+
+    <!-- Add/Edit account dialog -->
+
+    <dialog id="accountDialog" class="account-dialog">
+      <form id="accountForm">
+        <div class="dialog-header">
+          <h2 id="dialogTitle">Add account</h2>
+          <button type="button" id="closeDialog" class="close-button">×</button>
+        </div>
+
+        <input type="hidden" id="accountId" />
+
+        <label for="accountName">Account name</label>
+        <input
+          type="text"
+          id="accountName"
+          placeholder="e.g. BOC Savings"
+          maxlength="60"
+          required
+        />
+
+        <label for="accountType">Account type</label>
+        <select id="accountType" required>
+          <option value="cash">Cash</option>
+          <option value="bank">Bank account</option>
+          <option value="savings">Savings account</option>
+          <option value="credit_card">Credit card</option>
+          <option value="other">Other</option>
+        </select>
+
+        <label for="openingBalance" id="balanceLabel">
+          Opening balance (LKR)
+        </label>
+
+        <input
+          type="number"
+          id="openingBalance"
+          min="0"
+          max="999999999999"
+          step="0.01"
+          value="0.00"
+          inputmode="decimal"
+          required
+        />
+
+        <p class="field-hint" id="balanceHint">
+          Enter the available amount in this account.
+        </p>
+
+        <label for="accountColor">Account colour</label>
+        <select id="accountColor">
+          <option value="#16a36a">Green</option>
+          <option value="#3478db">Blue</option>
+          <option value="#9257d8">Purple</option>
+          <option value="#e59a36">Orange</option>
+          <option value="#e05d64">Red</option>
+          <option value="#64748b">Grey</option>
+        </select>
+
+        <p id="formError" class="form-error" role="alert"></p>
+
+        <button type="submit" class="save-account-button">Save account</button>
+      </form>
+    </dialog>
+
+    <nav class="bottom-nav">
+      <a href="./index.html"> <span>⌂</span>Home </a>
+      <a href="./index.html#transactions"> <span>☷</span>History </a>
+      <a href="./index.html#budgets"> <span>◉</span>Budgets </a>
+      <a href="./index.html#reports"> <span>▥</span>Reports </a>
+      <a href="./index.html#settings"> <span>⚙</span>Settings </a>
+    </nav>
+
+    <script type="module" src="./js/accounts.js"></script>
+  </body>
+</html>

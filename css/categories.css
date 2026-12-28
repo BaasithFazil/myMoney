@@ -1,0 +1,403 @@
+.categories-page {
+  width: 100%;
+  max-width: 520px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 20px 18px 100px;
+}
+
+.categories-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 23px;
+}
+
+.categories-header h1 {
+  font-size: 21px;
+  margin: 0;
+}
+
+.categories-header p {
+  font-size: 12px;
+  color: #888;
+  margin: 5px 0 0;
+}
+
+.category-tabs,
+.category-type-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.tab-button,
+.category-filter {
+  flex: 1;
+  border: 1px solid #e3e8e5;
+  background: white;
+  color: #555;
+  border-radius: 10px;
+  padding: 11px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tab-button.active,
+.category-filter.active {
+  background: #147d52;
+  color: white;
+  border-color: #147d52;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.panel-heading h2 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.panel-heading p {
+  font-size: 12px;
+  color: #888;
+  margin: 5px 0 0;
+}
+
+.panel-heading .primary-button {
+  width: auto;
+  padding: 10px 13px;
+}
+
+.managed-categories,
+.budgets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.managed-category {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 2px 9px rgba(0, 0, 0, 0.035);
+}
+
+.managed-category-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.managed-category-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.managed-category-details strong {
+  display: block;
+  font-size: 14px;
+}
+
+.managed-category-details small {
+  color: #888;
+  font-size: 11px;
+  display: block;
+  margin-top: 4px;
+}
+
+.category-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.category-actions button,
+.archived-category button {
+  border: 0;
+  background: #f1f4f2;
+  color: #555;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.archived-section {
+  margin-top: 30px;
+}
+
+.archived-section h3 {
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.archived-category {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  background: #f0f2f1;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.archived-category button {
+  flex-shrink: 0;
+}
+
+.budget-month-selector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  background: white;
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+
+.budget-month-selector button {
+  width: 35px;
+  height: 35px;
+  border: 0;
+  background: #edf5f0;
+  color: #147d52;
+  border-radius: 9px;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.budget-month-selector strong {
+  font-size: 14px;
+}
+
+.budget-overview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.budget-overview > div {
+  background: white;
+  border-radius: 12px;
+  padding: 14px;
+  min-width: 0;
+}
+
+.budget-overview > div:last-child {
+  grid-column: 1 / -1;
+}
+
+.budget-overview span {
+  display: block;
+  color: #888;
+  font-size: 11px;
+  margin-bottom: 7px;
+}
+
+.budget-overview strong {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.budget-add-button {
+  margin-bottom: 16px;
+}
+
+.budget-card {
+  background: white;
+  border-radius: 13px;
+  padding: 15px;
+  box-shadow: 0 2px 9px rgba(0, 0, 0, 0.035);
+}
+
+.budget-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.budget-category-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.budget-status {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.budget-status.safe {
+  color: #148454;
+}
+
+.budget-status.warning {
+  color: #c58a24;
+}
+
+.budget-status.exceeded {
+  color: #d64b4b;
+}
+
+.budget-amounts {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 0 8px;
+  font-size: 12px;
+  color: #777;
+}
+
+.budget-progress {
+  height: 8px;
+  background: #edf0ee;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.budget-progress-fill {
+  height: 100%;
+  border-radius: 8px;
+  background: #28a879;
+}
+
+.budget-progress-fill.warning {
+  background: #e2a43b;
+}
+
+.budget-progress-fill.exceeded {
+  background: #d64b4b;
+}
+
+.budget-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+.budget-footer small {
+  font-size: 11px;
+  color: #888;
+}
+
+.budget-footer button {
+  border: 0;
+  background: transparent;
+  color: #147d52;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.management-dialog {
+  border: 0;
+  border-radius: 19px;
+  width: calc(100% - 28px);
+  max-width: 430px;
+  padding: 22px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.management-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.dialog-heading h2 {
+  font-size: 18px;
+  margin: 0;
+}
+
+.close-button {
+  border: 0;
+  background: transparent;
+  font-size: 27px;
+  color: #777;
+  cursor: pointer;
+}
+
+.management-dialog label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 15px 0 7px;
+}
+
+.management-dialog input,
+.management-dialog select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  background: white;
+  font-size: 15px;
+}
+
+.management-dialog input[type="color"] {
+  height: 45px;
+  padding: 4px;
+}
+
+.field-note {
+  color: #888;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.form-error {
+  min-height: 16px;
+  color: #d64b4b;
+  font-size: 12px;
+}
+
+.save-button {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.empty-message {
+  text-align: center;
+  color: #888;
+  font-size: 13px;
+  padding: 20px 5px;
+}
+
+@media (max-width: 360px) {
+  .categories-page {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .managed-category {
+    gap: 8px;
+  }
+
+  .category-actions button {
+    padding: 7px;
+  }
+}

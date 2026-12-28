@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7f6" />
+    <title>Categories & Budgets | MyMoney</title>
+
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/categories.css" />
+  </head>
+  <body>
+    <main class="categories-page">
+      <header class="categories-header">
+        <a href="index.html" class="back-link">←</a>
+        <div>
+          <h1>Categories & Budgets</h1>
+          <p>Organise and control your spending</p>
+        </div>
+      </header>
+
+      <section class="category-tabs">
+        <button class="tab-button active" data-tab="categories">
+          Categories
+        </button>
+        <button class="tab-button" data-tab="budgets">Budgets</button>
+      </section>
+
+      <!-- Categories section -->
+      <section id="categoriesPanel" class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>My categories</h2>
+            <p>Manage your income and expense categories</p>
+          </div>
+
+          <button id="addCategoryButton" class="primary-button">+ Add</button>
+        </div>
+
+        <div class="category-type-tabs">
+          <button class="category-filter active" data-type="expense">
+            Expenses
+          </button>
+          <button class="category-filter" data-type="income">Income</button>
+        </div>
+
+        <div id="categoriesList" class="managed-categories"></div>
+
+        <div class="archived-section">
+          <h3>Archived categories</h3>
+          <div id="archivedCategoriesList"></div>
+          <p id="archivedEmpty" class="empty-message">
+            No archived categories.
+          </p>
+        </div>
+      </section>
+
+      <!-- Budgets section -->
+      <section id="budgetsPanel" class="panel" hidden>
+        <div class="panel-heading">
+          <div>
+            <h2>Monthly budgets</h2>
+            <p>Set limits for your spending</p>
+          </div>
+        </div>
+
+        <div class="budget-month-selector">
+          <button id="previousBudgetMonth">‹</button>
+          <strong id="budgetMonthLabel">Month</strong>
+          <button id="nextBudgetMonth">›</button>
+        </div>
+
+        <div class="budget-overview">
+          <div>
+            <span>Total budget</span>
+            <strong id="totalBudget">Rs. 0.00</strong>
+          </div>
+          <div>
+            <span>Spent in budgeted categories</span>
+            <strong id="totalBudgetSpent">Rs. 0.00</strong>
+          </div>
+          <div>
+            <span>Remaining</span>
+            <strong id="totalBudgetRemaining">Rs. 0.00</strong>
+          </div>
+        </div>
+
+        <button id="addBudgetButton" class="primary-button budget-add-button">
+          + Set category budget
+        </button>
+
+        <div id="budgetsList" class="budgets-list"></div>
+
+        <p id="budgetsEmpty" class="empty-message" hidden>
+          No budgets set for this month. Create your first budget.
+        </p>
+      </section>
+
+      <nav class="bottom-nav">
+        <a href="index.html">Home</a>
+        <a href="transactions.html">Transactions</a>
+        <a href="accounts.html">Accounts</a>
+        <a href="analytics.html">Analytics</a>
+      </nav>
+    </main>
+
+    <!-- Category dialog -->
+    <dialog id="categoryDialog" class="management-dialog">
+      <form id="categoryForm">
+        <div class="dialog-heading">
+          <h2 id="categoryDialogTitle">Add category</h2>
+          <button type="button" class="close-button" id="closeCategoryDialog">
+            ×
+          </button>
+        </div>
+
+        <label for="categoryName">Category name</label>
+        <input
+          id="categoryName"
+          type="text"
+          maxlength="40"
+          placeholder="e.g. Groceries"
+          required
+        />
+
+        <label for="categoryType">Category type</label>
+        <select id="categoryType">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+
+        <label for="categoryIcon">Icon (emoji)</label>
+        <input
+          id="categoryIcon"
+          type="text"
+          maxlength="8"
+          placeholder="e.g. 🛒"
+        />
+
+        <label for="categoryColor">Category colour</label>
+        <input id="categoryColor" type="color" value="#28a879" />
+
+        <p id="categoryTypeNote" class="field-note" hidden>
+          The category type cannot be changed after creation because it may
+          already be linked to transactions.
+        </p>
+
+        <p id="categoryError" class="form-error"></p>
+
+        <button type="submit" class="primary-button save-button">
+          Save category
+        </button>
+      </form>
+    </dialog>
+
+    <!-- Budget dialog -->
+    <dialog id="budgetDialog" class="management-dialog">
+      <form id="budgetForm">
+        <div class="dialog-heading">
+          <h2>Set monthly budget</h2>
+          <button type="button" class="close-button" id="closeBudgetDialog">
+            ×
+          </button>
+        </div>
+
+        <label for="budgetCategory">Expense category</label>
+        <select id="budgetCategory" required></select>
+
+        <label for="budgetAmount">Budget amount (LKR)</label>
+        <input
+          id="budgetAmount"
+          type="number"
+          min="0.01"
+          step="0.01"
+          placeholder="25000.00"
+          required
+        />
+
+        <p id="budgetError" class="form-error"></p>
+
+        <button type="submit" class="primary-button save-button">
+          Save budget
+        </button>
+      </form>
+    </dialog>
+
+    <script type="module" src="./js/categories.js"></script>
+  </body>
+</html>

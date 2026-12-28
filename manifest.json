@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "MyMoney - Personal Finance",
+  "short_name": "MyMoney",
+  "description": "Your personal income and expense manager.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f7fa",
+  "theme_color": "#101827",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

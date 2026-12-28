@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+
+    <meta name="theme-color" content="#101827" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+
+    <title>MyMoney - Personal Finance</title>
+
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/icon.svg" />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div>
+          <span class="eyebrow">PERSONAL FINANCE</span>
+          <h1>MyMoney</h1>
+        </div>
+        <button class="profile-button" aria-label="Settings">
+          <span>BF</span>
+        </button>
+      </header>
+
+      <section class="balance-card">
+        <span class="muted">Total balance</span>
+        <h2 id="totalBalance">Rs. 0.00</h2>
+
+        <div class="balance-summary">
+          <div>
+            <span>Income</span>
+            <strong id="totalIncome">Rs. 0.00</strong>
+          </div>
+
+          <div>
+            <span>Expenses</span>
+            <strong id="totalExpenses">Rs. 0.00</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="dashboard-section">
+        <div class="section-heading">
+          <h2>Recent transactions</h2>
+          <a href="transactions.html">See all</a>
+        </div>
+
+        <div id="recentTransactions"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <h2>My Accounts</h2>
+          <a href="./accounts.html" class="text-button"> Manage all </a>
+        </div>
+
+        <div id="accountsList" class="accounts-list">
+          <p class="empty-message">Your accounts will appear here.</p>
+        </div>
+
+        <a href="./accounts.html" class="manage-accounts-link">
+          + Add or manage accounts
+        </a>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <h2>Recent Transactions</h2>
+          <button class="text-button">See all</button>
+        </div>
+
+        <div id="transactionsList">
+          <p class="empty-message">No transactions recorded yet.</p>
+        </div>
+      </section>
+
+      <div class="dashboard-actions">
+        <a href="./analytics.html" class="analytics-button">
+          <span class="action-icon" aria-hidden="true">▥</span>
+          <span class="action-copy">
+            <strong>Analytics</strong>
+            <small>Explore your finances</small>
+          </span>
+          <span class="action-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </main>
+
+    <a href="./transactions.html" class="add-transaction-fab">
+      <span aria-hidden="true">＋</span>
+      <strong>Add transaction</strong>
+    </a>
+
+    <a href="categories.html">Categories & Budgets</a>
+
+    <nav class="bottom-nav">
+      <a class="active" href="./index.html"> <span>⌂</span>Home </a>
+      <a href="#transactions"> <span>☷</span>History </a>
+      <a href="#budgets"> <span>◉</span>Budgets </a>
+      <a href="#reports"> <span>▥</span>Reports </a>
+      <a href="#settings"> <span>⚙</span>Settings </a>
+      <a href="./analytics.html"><span aria-hidden="true">◔</span>Analytics</a>
+    </nav>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

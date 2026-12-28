@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7f6" />
+    <title>Analytics | MyMoney</title>
+
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/analytics.css" />
+  </head>
+  <body>
+    <main class="analytics-page">
+      <header class="analytics-header">
+        <a href="index.html" class="back-link">←</a>
+        <div>
+          <h1>Analytics</h1>
+          <p>Understand your spending habits</p>
+        </div>
+      </header>
+
+      <section class="month-selector">
+        <button id="previousMonth" aria-label="Previous month">‹</button>
+        <strong id="selectedMonth">Month</strong>
+        <button id="nextMonth" aria-label="Next month">›</button>
+      </section>
+
+      <section class="analytics-summary">
+        <article class="summary-card income-card">
+          <span>Income</span>
+          <strong id="analyticsIncome">Rs. 0.00</strong>
+        </article>
+
+        <article class="summary-card expense-card">
+          <span>Expenses</span>
+          <strong id="analyticsExpenses">Rs. 0.00</strong>
+        </article>
+
+        <article class="summary-card savings-card">
+          <span>Net savings</span>
+          <strong id="analyticsSavings">Rs. 0.00</strong>
+        </article>
+      </section>
+
+      <section class="analytics-card">
+        <h2>Daily spending</h2>
+        <p class="section-description">Your expenses throughout the month</p>
+
+        <div class="daily-chart" id="dailyChart"></div>
+        <div class="chart-legend">
+          <span><i class="legend-dot expense-dot"></i> Daily expenses</span>
+        </div>
+      </section>
+
+      <section class="analytics-card">
+        <h2>Expenses by category</h2>
+        <p class="section-description">Where your money went this month</p>
+
+        <div id="categoryChart" class="category-chart"></div>
+
+        <p id="categoryEmpty" class="analytics-empty" hidden>
+          No expenses recorded for this month.
+        </p>
+      </section>
+
+      <section class="analytics-card">
+        <h2>Spending breakdown</h2>
+        <div id="categoryBreakdown" class="category-breakdown"></div>
+      </section>
+
+      <nav class="bottom-nav">
+        <a href="./index.html"><span aria-hidden="true">⌂</span>Home</a>
+        <a href="./transactions.html"
+          ><span aria-hidden="true">☷</span>History</a
+        >
+        <a href="./accounts.html"><span aria-hidden="true">▣</span>Accounts</a>
+        <a href="./analytics.html" class="active" aria-current="page">
+          <span aria-hidden="true">◔</span>Analytics
+        </a>
+      </nav>
+    </main>
+
+    <script type="module" src="./js/analytics.js"></script>
+  </body>
+</html>
