@@ -1,6 +1,7 @@
 import Dexie from "./vendor/dexie.mjs";
 
 import { processDue } from "./recurring.js";
+Dexie.debug = false;
 export const db = new Dexie("MyMoneyDB");
 
 db.version(1).stores({
@@ -85,11 +86,6 @@ export async function initializeDatabase() {
     });
 
   if (typeof document !== "undefined") {
-    if ("serviceWorker" in navigator)
-      navigator.serviceWorker.register("./sw.js").catch(console.error);
-    window.addEventListener("pageshow", (e) => {
-      if (e.persisted) location.reload();
-    });
     try {
       const { posted, pending, blocked } = await processDue(db);
       if (posted || pending || blocked) {
@@ -105,8 +101,7 @@ export async function initializeDatabase() {
           .join(" · ");
         document.querySelector("main header").after(message);
       }
-    } catch (error) {
-      console.error(error);
+    } catch {
       alert("Could not process schedules. Retry from History.");
     }
   }

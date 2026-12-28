@@ -1,11 +1,16 @@
-﻿{
+{
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/phase7.test.js && node tests/phase8.test.js"
+    "test": "node tests/phase7.test.js && node tests/phase8.test.js && node tests/phase9.test.js && node tests/phase10.test.js",
+    "build": "node build.mjs"
   },
   "devDependencies": {
     "fake-indexeddb": "6.2.4",
-    "jsdom": "26.1.0"
+    "jsdom": "28.1.0"
+  },
+  "dependencies": {
+    "dexie": "4.2.1",
+    "fflate": "0.8.4"
   }
 }

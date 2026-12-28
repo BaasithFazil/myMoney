@@ -1,3 +1,4 @@
+import { formatMoney } from "./privacy.js";
 import { initializeDatabase } from "./db.js";
 
 const db = await initializeDatabase();
@@ -17,14 +18,6 @@ const chartColors = [
   "#737fba",
   "#bd79a4",
 ];
-
-function formatMoney(minorUnits) {
-  return new Intl.NumberFormat("en-LK", {
-    style: "currency",
-    currency: "LKR",
-    minimumFractionDigits: 2,
-  }).format(minorUnits / 100);
-}
 
 function getMonthKey(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(

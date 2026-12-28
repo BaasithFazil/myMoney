@@ -1,3 +1,4 @@
+import { formatMoney } from "./privacy.js";
 import { historyRows, deleteTransfer } from "./ledger.js";
 import { setupSchedules, openTransfer, notify } from "./schedules.js";
 import { initializeDatabase } from "./db.js";
@@ -10,14 +11,6 @@ const form = $("transactionForm");
 
 let selectedType = "expense";
 let currentFilter = "all";
-
-function formatMoney(minorUnits) {
-  return new Intl.NumberFormat("en-LK", {
-    style: "currency",
-    currency: "LKR",
-    minimumFractionDigits: 2,
-  }).format(minorUnits / 100);
-}
 
 function toMinorUnits(value) {
   const number = Number(value);

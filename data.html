@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/png" href="./icons/favicon.png" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./icons/apple-touch-icon.png"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#dcf4f0" />
+    <title>Data management | MyMoney</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/transactions.css" />
+    <link rel="stylesheet" href="./css/data.css" />
+    <link rel="stylesheet" href="./css/glass.css" />
+    <link rel="stylesheet" href="./css/device.css" />
+  </head>
+  <body>
+    <div id="gate">
+      <p>
+        Opening MyMoney. JavaScript and secure browser storage are required.
+      </p>
+    </div>
+    <div id="workspace" hidden inert>
+      <main class="app data">
+        <header class="transactions-header">
+          <a class="back-link" href="index.html" aria-label="Home">←</a>
+          <div>
+            <span class="eyebrow">MYMONEY</span>
+            <h1>Data management</h1>
+          </div>
+        </header>
+        <section class="balance-card">
+          <span class="muted">Database size · estimated from records</span>
+          <h2 id="size">…</h2>
+          <p id="usage"></p>
+          <p id="last"></p>
+        </section>
+        <p id="status" role="status" aria-live="polite"></p>
+        <section class="schedule-row">
+          <h2>Export history</h2>
+          <p>
+            Download income, expenses and transfers with original IDs and LKR
+            amounts.
+          </p>
+          <div class="buttons">
+            <button id="excel">Excel (.xlsx)</button
+            ><button id="csv">CSV</button>
+          </div>
+        </section>
+        <section class="schedule-row">
+          <h2>Complete backup</h2>
+          <p>
+            Save all nine tables, including goals, budgets and schedules. Files
+            are unencrypted. Store them privately.
+          </p>
+          <button id="backup" class="primary-button">
+            Download JSON backup
+          </button>
+          <div id="safety" hidden>
+            <p id="safetyDate"></p>
+            <button id="downloadSafety">Download safety backup</button>
+          </div>
+        </section>
+        <section class="schedule-row">
+          <h2>Import transactions</h2>
+          <p>
+            Enter one transaction per row in the Transactions sheet. The
+            References sheet lists active accounts and categories.
+          </p>
+          <button id="template">Download Excel template</button>
+          <details>
+            <summary>Column guide</summary>
+            <p>
+              Use YYYY-MM-DD dates, income, expense or transfer, account name
+              and positive amounts in LKR. Choose a matching category or, for
+              transfers, fill in to_account instead. Use the ID columns for
+              ambiguous names.
+            </p>
+            <p>
+              Leave IDs empty for new records. Matching entries without IDs are
+              skipped. Use unique IDs for distinct identical purchases. Use
+              UTF-8 comma-separated CSV or a value-only .xlsx file.
+            </p>
+          </details>
+          <label
+            >Excel or CSV<input id="history" type="file" accept=".xlsx,.csv"
+          /></label>
+        </section>
+        <section class="schedule-row">
+          <h2>Restore from JSON</h2>
+          <label
+            >Restore method<select id="mode">
+              <option value="merge">Merge · keep local records</option>
+              <option value="replace">Replace · overwrite all tables</option>
+            </select></label
+          >
+          <p id="method"></p>
+          <label
+            >MyMoney backup<input
+              id="restore"
+              type="file"
+              accept=".json,application/json"
+          /></label>
+          <button id="recover" hidden>Preview latest safety copy</button>
+        </section>
+        <p>
+          Files are processed on this device. Review the preview before
+          confirming.
+        </p>
+      </main>
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <a href="index.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#index"></use></svg
+          >Home</a
+        ><a href="transactions.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#transactions"></use></svg
+          >History</a
+        ><a href="accounts.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#accounts"></use></svg
+          >Accounts</a
+        ><a href="goals.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#goals"></use></svg
+          >Goals</a
+        ><a href="categories.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#categories"></use></svg
+          >Budgets</a
+        ><a href="analytics.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#analytics"></use></svg
+          >Analytics</a
+        >
+      </nav>
+      <dialog class="transaction-dialog" id="preview" aria-labelledby="title">
+        <div class="dialog-header">
+          <h2 id="title"></h2>
+          <button class="close-button" id="cancel" aria-label="Cancel">
+            ×
+          </button>
+        </div>
+        <p id="summary"></p>
+        <p id="notice"></p>
+        <label>Preview table<select id="table"></select></label>
+        <div id="records"></div>
+        <div class="buttons">
+          <button id="prev">Previous</button><span id="page"></span
+          ><button id="next">Next</button>
+        </div>
+        <p role="alert" id="error"></p>
+        <button id="apply" class="primary-button"></button>
+      </dialog>
+    </div>
+    <script type="module" data-page="data" src="./js/boot.js"></script>
+  </body>
+</html>

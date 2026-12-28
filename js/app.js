@@ -1,3 +1,4 @@
+import { formatMoney } from "./privacy.js";
 import {
   calculateAccountBalance,
   getAccountNetBalance,
@@ -10,14 +11,6 @@ import { savingsSnapshot } from "./savings.js";
 const db = await initializeDatabase();
 
 const $ = (id) => document.getElementById(id);
-
-function formatMoney(minorUnits) {
-  return new Intl.NumberFormat("en-LK", {
-    style: "currency",
-    currency: "LKR",
-    minimumFractionDigits: 2,
-  }).format(minorUnits / 100);
-}
 
 function getCurrentMonth() {
   const now = new Date();

@@ -1,0 +1,158 @@
+﻿[hidden],
+#workspace[hidden],
+#gate[hidden] {
+  display: none !important;
+}
+.screened body {
+  visibility: hidden;
+}
+.screened dialog::backdrop {
+  background: #dcf4f0;
+}
+#gate {
+  min-height: calc(100dvh - env(safe-area-inset-top));
+  display: grid;
+  place-items: center;
+  padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+}
+.gate-panel {
+  background: var(--pane);
+  border: var(--edge);
+  box-shadow: var(--lift);
+  border-radius: 28px;
+  padding: clamp(20px, 6vw, 34px);
+  max-width: 390px;
+  width: 100%;
+  text-align: center;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.gate-panel img {
+  display: block;
+  margin: 0 auto 14px;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px #14586c26;
+}
+.gate-panel h1 {
+  font-size: 23px;
+}
+.gate-panel p,
+.data li {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.gate-panel label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 12px 0;
+  text-align: left;
+}
+.gate-panel input {
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  border: 1px solid #245d7044;
+  background: #ffffffce;
+  letter-spacing: 0.45em;
+  text-align: center;
+  border-radius: 14px;
+  font-size: 22px;
+  color: var(--text);
+}
+.gate-panel button,
+#updateNotice button {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 14px;
+  font-weight: 650;
+}
+#usePasskey,
+#updateNotice button {
+  border: var(--edge);
+  background: #ffffffbb;
+  color: var(--accent);
+  margin-top: 10px;
+}
+#unlockError,
+#securityError {
+  color: var(--danger);
+}
+#newFields {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+#updateNotice {
+  background: var(--sheet);
+  padding: 14px;
+  border-radius: 16px;
+  margin-bottom: 16px;
+}
+.device-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: -9px 0 17px;
+}
+.device-bar a,
+.device-bar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  border: var(--edge);
+  background: #ffffff82;
+  color: #075549;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.device-bar a {
+  margin-right: auto;
+}
+.device-bar [aria-pressed="true"] {
+  color: white;
+  background: #086358;
+}
+.gate-panel button:disabled,
+.data button:disabled {
+  opacity: 0.65;
+}
+main header .text-button {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.private .goal progress,
+.private #goalSummary progress,
+.private #overall {
+  visibility: hidden;
+}
+.private .daily-chart,
+.private .category-chart {
+  pointer-events: none;
+}
+@media (max-width: 365px) {
+  .device-bar a,
+  .device-bar button {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  .data .transactions-header h1 {
+    font-size: 19px;
+  }
+  .transactions-header .primary-button {
+    padding-inline: 10px;
+  }
+}
+@media (orientation: landscape) {
+  body {
+    padding-inline: max(12px, env(safe-area-inset-left))
+      max(12px, env(safe-area-inset-right));
+  }
+}

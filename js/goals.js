@@ -1,4 +1,5 @@
-﻿import { initializeDatabase } from "./db.js";
+import { formatMoney as format } from "./privacy.js";
+import { initializeDatabase } from "./db.js";
 import {
   saveGoal,
   contribute,
@@ -11,11 +12,6 @@ const db = await initializeDatabase();
 const $ = (id) => document.getElementById(id);
 const form = $("goalForm");
 const fields = form.elements;
-const money = new Intl.NumberFormat("en-LK", {
-  style: "currency",
-  currency: "LKR",
-});
-const format = (minor) => money.format(minor / 100);
 let accounts, mode, selected;
 
 function element(tag, text, css = "") {

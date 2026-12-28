@@ -1,3 +1,4 @@
+import { formatMoney } from "./privacy.js";
 import {
   calculateAccountBalance,
   getAccountNetBalance,
@@ -28,14 +29,6 @@ const accountIcons = {
   credit_card: "💳",
   other: "👛",
 };
-
-function formatMoney(minorUnits) {
-  return new Intl.NumberFormat("en-LK", {
-    style: "currency",
-    currency: "LKR",
-    minimumFractionDigits: 2,
-  }).format(minorUnits / 100);
-}
 
 function toMinorUnits(value) {
   const number = Number(value);

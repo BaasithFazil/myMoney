@@ -1,4 +1,5 @@
-﻿import { saveTransfer } from "./ledger.js";
+import { formatMoney } from "./privacy.js";
+import { saveTransfer } from "./ledger.js";
 import {
   saveSchedule,
   processDue,
@@ -8,10 +9,7 @@ import {
 } from "./recurring.js";
 
 const $ = (id) => document.getElementById(id);
-const money = new Intl.NumberFormat("en-LK", {
-  style: "currency",
-  currency: "LKR",
-});
+
 let database, refreshHistory;
 export function notify(message) {
   $("feedback").textContent = message;
@@ -32,7 +30,7 @@ export async function renderSchedules(db) {
     const row = document.createElement("article");
     row.className = "schedule-row";
     const title = document.createElement("strong");
-    title.textContent = s.name + " · " + money.format(s.amount_minor / 100);
+    title.textContent = s.name + " · " + formatMoney(s.amount_minor);
     const detail = document.createElement("small");
     const account = accounts.find((a) => a.id === s.account_id);
     const category = categories.find((c) => c.id === s.category_id);
@@ -210,7 +208,7 @@ export async function setupSchedules(db, renderHistory) {
               " entries for " +
               s.name +
               " at " +
-              money.format(s.amount_minor / 100) +
+              formatMoney(s.amount_minor) +
               " each, " +
               dates[0] +
               " to " +

@@ -1,0 +1,119 @@
+﻿.data section {
+  margin-bottom: 18px;
+  padding: 20px;
+}
+.data h2 {
+  margin: 0;
+}
+.data p,
+#preview p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.data .balance-card p {
+  color: #e5fffa;
+  margin: 6px 0 0;
+}
+.data .balance-card h2 {
+  margin: 10px 0;
+}
+.data label,
+.data summary {
+  display: block;
+  font-weight: 600;
+  margin: 15px 0 8px;
+  cursor: pointer;
+}
+.data summary {
+  color: var(--accent);
+  list-style: revert;
+  display: list-item;
+}
+.data select,
+.data input {
+  width: 100%;
+  background: #ffffffab;
+  border: 1px solid white;
+  border-radius: 12px;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  padding: 12px;
+  margin-top: 6px;
+}
+.data input::file-selector-button {
+  padding: 9px;
+  border: none;
+  background: #d7f4ef;
+  border-radius: 8px;
+  color: var(--accent);
+}
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.data button,
+#preview button:not(.close-button) {
+  width: 100%;
+  border-radius: 14px;
+  min-height: 45px;
+  font-weight: 650;
+  font-size: 14px;
+}
+.data button:not(.primary-button),
+#preview .buttons button {
+  background: #ffffff91;
+  border: 1px solid white;
+  color: var(--accent);
+}
+#preview button:disabled {
+  opacity: 0.5;
+}
+#preview .buttons span {
+  flex-shrink: 0;
+  font-size: 12px;
+}
+#records article {
+  font-size: 13px;
+  background: #ffffff90;
+  border-radius: 12px;
+  margin: 8px 0;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+#records pre {
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#records small {
+  display: block;
+  line-height: 1.6;
+}
+#preview #error,
+#preview #notice,
+.data #status[data-error="true"] {
+  color: var(--danger);
+}
+#status:not(:empty) {
+  position: sticky;
+  top: env(safe-area-inset-top);
+  z-index: 5;
+  border-radius: 14px;
+  padding: 12px;
+  background: var(--sheet);
+  color: var(--accent);
+  box-shadow: var(--lift);
+  overflow-wrap: anywhere;
+}
+#preview {
+  padding-bottom: calc(22px + env(safe-area-inset-bottom));
+}
+#preview .dialog-header {
+  margin-bottom: 8px;
+}
+.data [hidden] {
+  display: none;
+}

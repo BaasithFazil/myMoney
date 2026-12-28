@@ -3,6 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/png" href="./icons/favicon.png" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./icons/apple-touch-icon.png"
+    />
+    <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
@@ -13,95 +24,102 @@
     <link rel="stylesheet" href="./css/style.css" />
     <link rel="stylesheet" href="./css/analytics.css" />
     <link rel="stylesheet" href="./css/glass.css" />
+    <link rel="stylesheet" href="./css/device.css" />
   </head>
   <body>
-    <main class="analytics-page">
-      <header class="analytics-header">
-        <a href="index.html" class="back-link">←</a>
-        <div>
-          <h1>Analytics</h1>
-          <p>Understand your spending habits</p>
-        </div>
-      </header>
+    <div id="gate">
+      <p>
+        Opening MyMoney. JavaScript and secure browser storage are required.
+      </p>
+    </div>
+    <div id="workspace" hidden inert>
+      <main class="analytics-page">
+        <header class="analytics-header">
+          <a aria-label="Back to home" href="index.html" class="back-link">←</a>
+          <div>
+            <h1>Analytics</h1>
+            <p>Understand your spending habits</p>
+          </div>
+        </header>
 
-      <section class="month-selector">
-        <button id="previousMonth" aria-label="Previous month">‹</button>
-        <strong id="selectedMonth">Month</strong>
-        <button id="nextMonth" aria-label="Next month">›</button>
-      </section>
+        <section class="month-selector">
+          <button id="previousMonth" aria-label="Previous month">‹</button>
+          <strong id="selectedMonth">Month</strong>
+          <button id="nextMonth" aria-label="Next month">›</button>
+        </section>
 
-      <section class="analytics-summary">
-        <article class="summary-card income-card">
-          <span>Income</span>
-          <strong id="analyticsIncome">Rs. 0.00</strong>
-        </article>
+        <section class="analytics-summary">
+          <article class="summary-card income-card">
+            <span>Income</span>
+            <strong id="analyticsIncome">Rs. 0.00</strong>
+          </article>
 
-        <article class="summary-card expense-card">
-          <span>Expenses</span>
-          <strong id="analyticsExpenses">Rs. 0.00</strong>
-        </article>
+          <article class="summary-card expense-card">
+            <span>Expenses</span>
+            <strong id="analyticsExpenses">Rs. 0.00</strong>
+          </article>
 
-        <article class="summary-card savings-card">
-          <span>Net savings</span>
-          <strong id="analyticsSavings">Rs. 0.00</strong>
-        </article>
-      </section>
+          <article class="summary-card savings-card">
+            <span>Net savings</span>
+            <strong id="analyticsSavings">Rs. 0.00</strong>
+          </article>
+        </section>
 
-      <section class="analytics-card">
-        <h2>Daily spending</h2>
-        <p class="section-description">Your expenses throughout the month</p>
+        <section class="analytics-card">
+          <h2>Daily spending</h2>
+          <p class="section-description">Your expenses throughout the month</p>
 
-        <div class="daily-chart" id="dailyChart"></div>
-        <div class="chart-legend">
-          <span><i class="legend-dot expense-dot"></i> Daily expenses</span>
-        </div>
-      </section>
+          <div class="daily-chart" id="dailyChart"></div>
+          <div class="chart-legend">
+            <span><i class="legend-dot expense-dot"></i> Daily expenses</span>
+          </div>
+        </section>
 
-      <section class="analytics-card">
-        <h2>Expenses by category</h2>
-        <p class="section-description">Where your money went this month</p>
+        <section class="analytics-card">
+          <h2>Expenses by category</h2>
+          <p class="section-description">Where your money went this month</p>
 
-        <div id="categoryChart" class="category-chart"></div>
+          <div id="categoryChart" class="category-chart"></div>
 
-        <p id="categoryEmpty" class="analytics-empty" hidden>
-          No expenses recorded for this month.
-        </p>
-      </section>
+          <p id="categoryEmpty" class="analytics-empty" hidden>
+            No expenses recorded for this month.
+          </p>
+        </section>
 
-      <section class="analytics-card">
-        <h2>Spending breakdown</h2>
-        <div id="categoryBreakdown" class="category-breakdown"></div>
-      </section>
+        <section class="analytics-card">
+          <h2>Spending breakdown</h2>
+          <div id="categoryBreakdown" class="category-breakdown"></div>
+        </section>
 
-      <nav class="bottom-nav">
-        <a href="index.html"
-          ><svg aria-hidden="true">
-            <use href="./icons/navigation.svg#index"></use></svg
-          >Home</a
-        ><a href="transactions.html"
-          ><svg aria-hidden="true">
-            <use href="./icons/navigation.svg#transactions"></use></svg
-          >History</a
-        ><a href="accounts.html"
-          ><svg aria-hidden="true">
-            <use href="./icons/navigation.svg#accounts"></use></svg
-          >Accounts</a
-        ><a href="goals.html"
-          ><svg aria-hidden="true">
-            <use href="./icons/navigation.svg#goals"></use></svg
-          >Goals</a
-        ><a href="categories.html"
-          ><svg aria-hidden="true">
-            <use href="./icons/navigation.svg#categories"></use></svg
-          >Budgets</a
-        ><a href="analytics.html" class="active" aria-current="page"
-          ><svg aria-hidden="true">
-            <use href="./icons/navigation.svg#analytics"></use></svg
-          >Analytics</a
-        >
-      </nav>
-    </main>
-
-    <script type="module" src="./js/analytics.js"></script>
+        <nav class="bottom-nav" aria-label="Main navigation">
+          <a href="index.html"
+            ><svg aria-hidden="true">
+              <use href="./icons/navigation.svg#index"></use></svg
+            >Home</a
+          ><a href="transactions.html"
+            ><svg aria-hidden="true">
+              <use href="./icons/navigation.svg#transactions"></use></svg
+            >History</a
+          ><a href="accounts.html"
+            ><svg aria-hidden="true">
+              <use href="./icons/navigation.svg#accounts"></use></svg
+            >Accounts</a
+          ><a href="goals.html"
+            ><svg aria-hidden="true">
+              <use href="./icons/navigation.svg#goals"></use></svg
+            >Goals</a
+          ><a href="categories.html"
+            ><svg aria-hidden="true">
+              <use href="./icons/navigation.svg#categories"></use></svg
+            >Budgets</a
+          ><a href="analytics.html" class="active" aria-current="page"
+            ><svg aria-hidden="true">
+              <use href="./icons/navigation.svg#analytics"></use></svg
+            >Analytics</a
+          >
+        </nav>
+      </main>
+    </div>
+    <script type="module" data-page="analytics" src="./js/boot.js"></script>
   </body>
 </html>

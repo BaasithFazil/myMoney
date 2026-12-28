@@ -3,6 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/png" href="./icons/favicon.png" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./icons/apple-touch-icon.png"
+    />
+    <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
@@ -17,125 +28,131 @@
     <title>MyMoney - Personal Finance</title>
 
     <link rel="manifest" href="./manifest.json" />
-    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="./icons/icon.svg" />
+
     <link rel="stylesheet" href="./css/style.css" />
     <link rel="stylesheet" href="./css/glass.css" />
+    <link rel="stylesheet" href="./css/device.css" />
   </head>
 
   <body>
-    <main class="app">
-      <header class="topbar">
-        <div>
-          <span class="eyebrow">PERSONAL FINANCE</span>
-          <h1>MyMoney</h1>
-        </div>
-        <button class="profile-button" aria-label="Settings">
-          <span>BF</span>
-        </button>
-      </header>
-
-      <section class="balance-card">
-        <span class="muted">Total balance</span>
-        <h2 id="totalBalance">Rs. 0.00</h2>
-
-        <div class="balance-summary">
+    <div id="gate">
+      <p>
+        Opening MyMoney. JavaScript and secure browser storage are required.
+      </p>
+    </div>
+    <div id="workspace" hidden inert>
+      <main class="app">
+        <header class="topbar">
           <div>
-            <span>Income</span>
-            <strong id="totalIncome">Rs. 0.00</strong>
+            <span class="eyebrow">PERSONAL FINANCE</span>
+            <h1>MyMoney</h1>
+          </div>
+          <a href="data.html" class="text-button" aria-label="Data management"
+            >Manage data</a
+          >
+        </header>
+
+        <section class="balance-card">
+          <span class="muted">Total balance</span>
+          <h2 id="totalBalance">Rs. 0.00</h2>
+
+          <div class="balance-summary">
+            <div>
+              <span>Income</span>
+              <strong id="totalIncome">Rs. 0.00</strong>
+            </div>
+
+            <div>
+              <span>Expenses</span>
+              <strong id="totalExpenses">Rs. 0.00</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-heading">
+            <h2>Savings goals</h2>
+            <a href="goals.html">Manage</a>
+          </div>
+          <div id="goalSummary" class="schedule-row"></div>
+        </section>
+        <section class="dashboard-section">
+          <div class="section-heading">
+            <h2>Recent transactions</h2>
+            <a href="transactions.html">See all</a>
           </div>
 
-          <div>
-            <span>Expenses</span>
-            <strong id="totalExpenses">Rs. 0.00</strong>
+          <div id="recentTransactions"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-heading">
+            <h2>My Accounts</h2>
+            <a href="./accounts.html" class="text-button"> Manage all </a>
           </div>
+
+          <div id="accountsList" class="accounts-list">
+            <p class="empty-message">Your accounts will appear here.</p>
+          </div>
+
+          <a href="./accounts.html" class="manage-accounts-link">
+            + Add or manage accounts
+          </a>
+        </section>
+
+        <section class="section">
+          <div class="section-heading">
+            <h2>Upcoming entries</h2>
+            <a href="transactions.html#schedules">Manage</a>
+          </div>
+          <div id="scheduleList"></div>
+        </section>
+
+        <div class="dashboard-actions">
+          <a href="./analytics.html" class="analytics-button">
+            <span class="action-icon" aria-hidden="true">▥</span>
+            <span class="action-copy">
+              <strong>Analytics</strong>
+              <small>Explore your finances</small>
+            </span>
+            <span class="action-arrow" aria-hidden="true">→</span>
+          </a>
         </div>
-      </section>
+      </main>
 
-      <section class="section">
-        <div class="section-heading">
-          <h2>Savings goals</h2>
-          <a href="goals.html">Manage</a>
-        </div>
-        <div id="goalSummary" class="schedule-row"></div>
-      </section>
-      <section class="dashboard-section">
-        <div class="section-heading">
-          <h2>Recent transactions</h2>
-          <a href="transactions.html">See all</a>
-        </div>
+      <a href="./transactions.html" class="add-transaction-fab">
+        <span aria-hidden="true">＋</span>
+        <strong>Add transaction</strong>
+      </a>
 
-        <div id="recentTransactions"></div>
-      </section>
-
-      <section class="section">
-        <div class="section-heading">
-          <h2>My Accounts</h2>
-          <a href="./accounts.html" class="text-button"> Manage all </a>
-        </div>
-
-        <div id="accountsList" class="accounts-list">
-          <p class="empty-message">Your accounts will appear here.</p>
-        </div>
-
-        <a href="./accounts.html" class="manage-accounts-link">
-          + Add or manage accounts
-        </a>
-      </section>
-
-      <section class="section">
-        <div class="section-heading">
-          <h2>Upcoming entries</h2>
-          <a href="transactions.html#schedules">Manage</a>
-        </div>
-        <div id="scheduleList"></div>
-      </section>
-
-      <div class="dashboard-actions">
-        <a href="./analytics.html" class="analytics-button">
-          <span class="action-icon" aria-hidden="true">▥</span>
-          <span class="action-copy">
-            <strong>Analytics</strong>
-            <small>Explore your finances</small>
-          </span>
-          <span class="action-arrow" aria-hidden="true">→</span>
-        </a>
-      </div>
-    </main>
-
-    <a href="./transactions.html" class="add-transaction-fab">
-      <span aria-hidden="true">＋</span>
-      <strong>Add transaction</strong>
-    </a>
-
-    <nav class="bottom-nav">
-      <a href="index.html" class="active" aria-current="page"
-        ><svg aria-hidden="true">
-          <use href="./icons/navigation.svg#index"></use></svg
-        >Home</a
-      ><a href="transactions.html"
-        ><svg aria-hidden="true">
-          <use href="./icons/navigation.svg#transactions"></use></svg
-        >History</a
-      ><a href="accounts.html"
-        ><svg aria-hidden="true">
-          <use href="./icons/navigation.svg#accounts"></use></svg
-        >Accounts</a
-      ><a href="goals.html"
-        ><svg aria-hidden="true">
-          <use href="./icons/navigation.svg#goals"></use></svg
-        >Goals</a
-      ><a href="categories.html"
-        ><svg aria-hidden="true">
-          <use href="./icons/navigation.svg#categories"></use></svg
-        >Budgets</a
-      ><a href="analytics.html"
-        ><svg aria-hidden="true">
-          <use href="./icons/navigation.svg#analytics"></use></svg
-        >Analytics</a
-      >
-    </nav>
-
-    <script type="module" src="./js/app.js"></script>
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <a href="index.html" class="active" aria-current="page"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#index"></use></svg
+          >Home</a
+        ><a href="transactions.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#transactions"></use></svg
+          >History</a
+        ><a href="accounts.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#accounts"></use></svg
+          >Accounts</a
+        ><a href="goals.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#goals"></use></svg
+          >Goals</a
+        ><a href="categories.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#categories"></use></svg
+          >Budgets</a
+        ><a href="analytics.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#analytics"></use></svg
+          >Analytics</a
+        >
+      </nav>
+    </div>
+    <script type="module" data-page="app" src="./js/boot.js"></script>
   </body>
 </html>
