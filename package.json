@@ -1,0 +1,11 @@
+﻿{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/phase7.test.js && node tests/phase8.test.js"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "6.2.4",
+    "jsdom": "26.1.0"
+  }
+}

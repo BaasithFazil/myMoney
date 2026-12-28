@@ -2,12 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f7f6" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#dcf4f0" />
     <title>Transactions | MyMoney</title>
     <link rel="manifest" href="./manifest.json" />
     <link rel="stylesheet" href="./css/style.css" />
     <link rel="stylesheet" href="./css/transactions.css" />
+    <link rel="stylesheet" href="./css/glass.css" />
   </head>
   <body>
     <main class="transactions-page">
@@ -31,11 +35,28 @@
         </div>
       </section>
 
+      <div class="entry-actions">
+        <button id="transfer">⇄ Transfer</button
+        ><button id="schedule">↻ New schedule</button>
+      </div>
+      <p role="status" id="feedback"></p>
+      <details id="schedules">
+        <summary>Recurring entries</summary>
+        <p>
+          These entries only update MyMoney. No bank payments are made. Missed
+          dates require confirmation, including after a pause.
+        </p>
+        <button id="process">Process due entries</button>
+        <div id="scheduleList"></div>
+      </details>
       <section class="transaction-controls">
         <div class="filter-tabs">
           <button class="filter-button active" data-filter="all">All</button>
           <button class="filter-button" data-filter="expense">Expenses</button>
-          <button class="filter-button" data-filter="income">Income</button>
+          <button class="filter-button" data-filter="income">Income</button
+          ><button class="filter-button" data-filter="transfer">
+            Transfers
+          </button>
         </div>
       </section>
 
@@ -47,12 +68,92 @@
       </section>
 
       <nav class="bottom-nav">
-        <a href="index.html">Home</a>
-        <a href="transactions.html" class="active">Transactions</a>
-        <a href="accounts.html">Accounts</a>
+        <a href="index.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#index"></use></svg
+          >Home</a
+        ><a href="transactions.html" class="active" aria-current="page"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#transactions"></use></svg
+          >History</a
+        ><a href="accounts.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#accounts"></use></svg
+          >Accounts</a
+        ><a href="goals.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#goals"></use></svg
+          >Goals</a
+        ><a href="categories.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#categories"></use></svg
+          >Budgets</a
+        ><a href="analytics.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#analytics"></use></svg
+          >Analytics</a
+        >
       </nav>
     </main>
 
+    <dialog class="transaction-dialog" id="entrySheet">
+      <form id="entryForm">
+        <div class="dialog-header">
+          <h2 id="entryTitle"></h2>
+          <button
+            type="button"
+            class="close-button"
+            id="dismiss"
+            aria-label="Close"
+          >
+            ×
+          </button>
+        </div>
+        <fieldset id="scheduleFields">
+          <label>Name<input name="name" maxlength="80" required /></label>
+          <label
+            >Type<select name="type">
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select></label
+          >
+          <label>Category<select name="category_id" required></select></label>
+          <label
+            >Frequency<select name="frequency">
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly" selected>Monthly</option>
+              <option value="yearly">Yearly</option>
+            </select></label
+          >
+          <label
+            >Start date<input name="start_date" type="date" required
+          /></label>
+          <label
+            >End date (optional)<input name="end_date" type="date"
+          /></label>
+          <small>Records entries locally. Does not send money.</small>
+        </fieldset>
+        <label
+          ><span id="sourceLabel">Account</span
+          ><select name="account_id" required></select
+        ></label>
+        <fieldset id="transferFields">
+          <label
+            >To account<select name="to_account_id" required></select
+          ></label>
+          <label>Date<input name="date" type="date" required /></label>
+          <label
+            >Description (optional)<input name="note" maxlength="180"
+          /></label>
+        </fieldset>
+        <label
+          >Amount (LKR)<input name="amount" inputmode="decimal" required
+        /></label>
+        <p class="form-error" role="alert" id="entryError"></p>
+        <button class="primary-button save-button">Save</button>
+      </form>
+    </dialog>
     <dialog id="transactionDialog" class="transaction-dialog">
       <form id="transactionForm">
         <div class="dialog-header">

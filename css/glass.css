@@ -1,0 +1,440 @@
+﻿/* Shared surfaces, loaded after the layout styles on every page. */
+:root {
+  --background: #dcf4f0;
+  --text: #122f40;
+  --muted: #486073;
+  --accent: #006653;
+  --danger: #aa3047;
+  --border: rgba(31, 79, 96, 0.15);
+  --pane: linear-gradient(128deg, #ffffffcd, #f9ffff8c);
+  --sheet: linear-gradient(135deg, #fffffff5, #edfaffdd);
+  --glass-blur: blur(19px) saturate(135%);
+  --edge: 1px solid #ffffffcf;
+  --lift: inset 0 1px 0 #fff9, 0 7px 22px #1b536c0d, 0 1px 3px #1234430a;
+}
+html {
+  background: var(--background);
+}
+body {
+  isolation: isolate;
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+  min-height: 100dvh;
+}
+/* Keep the colour field still while panels scroll on iOS. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 53% 47% at 13% 14%, #83e5cdad, transparent 95%),
+    radial-gradient(ellipse 50% 54% at 95% 39%, #91b5ff9c, transparent 95%),
+    radial-gradient(ellipse 48% 42% at 20% 88%, #afa5ff66, transparent 96%),
+    radial-gradient(ellipse 46% 36% at 87% 97%, #61ddc778, transparent),
+    linear-gradient(145deg, #e9faf7, #eaf1ff 49%, #e2f8f6);
+}
+main.app,
+main.accounts-page {
+  background: transparent;
+}
+main:has(+ .add-transaction-fab) {
+  padding-bottom: calc(170px + env(safe-area-inset-bottom)) !important;
+}
+h1,
+h2,
+.account-balance {
+  letter-spacing: -0.025em;
+}
+.eyebrow {
+  font-weight: 750;
+  color: #305969;
+}
+:is(.transactions-header, .categories-header, .analytics-header, .panel-heading)
+  p,
+.transaction-summary span,
+.budget-overview span,
+.summary-card span,
+.managed-category-details small,
+.recent-transaction small,
+.transaction-details small,
+.section-description,
+.field-note,
+.empty-message,
+.analytics-empty,
+.help,
+.goal small,
+.budget-amounts,
+.budget-footer small,
+.account-card small,
+.schedule-row small {
+  color: var(--muted);
+}
+.section-heading a,
+.goals a,
+.goals summary,
+#schedules summary,
+.manage-accounts-link {
+  color: var(--accent);
+  font-weight: 650;
+}
+:is(.transaction-amount, .transaction-icon).expense,
+.expense-card strong,
+.savings-card strong.negative,
+.form-error,
+.delete-transaction,
+.schedule-row .attention {
+  color: var(--danger);
+}
+:is(.transaction-amount, .transaction-icon).income,
+.income-card strong,
+.savings-card strong.positive {
+  color: var(--accent);
+}
+:is(.transaction-amount, .transaction-icon).transfer {
+  color: #334f9c;
+}
+:focus-visible {
+  outline: 3px solid #226e9f;
+  outline-offset: 3px;
+}
+
+/* Panels and floating controls */
+.account-card,
+.goal,
+.recent-transaction,
+.schedule-row,
+.schedule-notice,
+.dashboard-actions a,
+.empty-message,
+.transaction-item,
+.transaction-summary > div,
+.month-selector,
+.summary-card,
+.analytics-card,
+.managed-category,
+.archived-category,
+.budget-month-selector,
+.budget-overview > div,
+.budget-card,
+.profile-button,
+.back-link,
+#schedules,
+#archive,
+#recentTransactions > p,
+#accountsList > p:not(.empty-message),
+.app:not(.goals) #scheduleList:not(:has(*)),
+#active > .help,
+.manage-accounts-link {
+  background: var(--pane);
+  border: var(--edge);
+  box-shadow: var(--lift);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-radius: 19px;
+}
+#schedules,
+#archive {
+  padding: 2px 15px;
+}
+#archive[open],
+#schedules[open] {
+  padding-bottom: 14px;
+}
+#recentTransactions > p,
+#accountsList > p,
+.app:not(.goals) #scheduleList:not(:has(*)),
+#active > .help {
+  padding: 18px;
+  font-size: 14px;
+  color: var(--muted);
+  grid-column: 1/-1;
+}
+.account-card:has(.account-actions-menu:not([hidden])) {
+  position: relative;
+  z-index: 3;
+}
+.archived-section .account-card {
+  opacity: 1;
+}
+.profile-button,
+.back-link {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  height: 42px;
+  color: var(--accent);
+  border-radius: 50%;
+  text-decoration: none;
+}
+.back-link {
+  font-size: 22px;
+}
+.account-card .account-name {
+  color: var(--text);
+}
+.account-card strong,
+.account-card small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.account-card small {
+  margin: 4px 0 10px;
+}
+.account-card .account-name {
+  margin-top: 4px;
+}
+.balance-card,
+.accounts-total-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #ffffffa8;
+  background:
+    radial-gradient(ellipse at 95% -15%, #3eceb27a, transparent 62%),
+    linear-gradient(125deg, #132c48f5, #125067ed 60%, #086456e8);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow:
+    inset 0 1px 1px #ffffff63,
+    0 15px 32px #103d5c29;
+  overflow-wrap: anywhere;
+}
+.balance-card::before,
+.accounts-total-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: 222px;
+  height: 222px;
+  top: -150px;
+  right: -72px;
+  border: 1px solid #fff5;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 21px #ffffff0e,
+    0 0 0 45px #ffffff0e,
+    0 0 0 72px #ffffff0b;
+  background: linear-gradient(140deg, #ffffff42, transparent 78%);
+}
+.balance-card .muted,
+.balance-summary span,
+.accounts-total-card span,
+.accounts-total-card p {
+  color: #e1f6ff;
+}
+.balance-summary {
+  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.balance-summary div {
+  padding: 12px;
+  border: 1px solid #ffffff36;
+  border-radius: 15px;
+  background: #ffffff14;
+}
+.balance-summary strong {
+  font-size: clamp(12px, 3.4vw, 15px);
+}
+.goals .goal,
+.analytics-card {
+  border-radius: 22px;
+}
+.daily-bar,
+.budget-progress-fill:not(.warning, .exceeded) {
+  background: linear-gradient(#24bb98, #087867);
+}
+.daily-bar-label,
+.chart-legend {
+  color: var(--muted);
+}
+.budget-progress,
+.category-percentage,
+.category-chart {
+  background: #123f5412;
+}
+
+/* Primary and secondary actions */
+.filter-button,
+.category-filter,
+.tab-button,
+.type-button,
+.entry-actions button,
+.goals button:not(.primary-button, .plain),
+#schedules button,
+.month-selector button,
+.budget-month-selector button,
+.category-actions button,
+.archived-category button,
+.transaction-icon {
+  border: 1px solid #ffffffba;
+  background: #ffffff8c;
+  box-shadow:
+    inset 0 1px 0 #ffffffb0,
+    0 2px 6px #244c6310;
+}
+.filter-button,
+.category-filter,
+.tab-button,
+.type-button {
+  color: #25485d;
+  font-weight: 600;
+}
+.primary-button,
+.save-account-button,
+.header-add,
+.add-transaction-fab,
+.goals button.primary-button,
+.transactions-page .primary-button,
+.transaction-dialog .primary-button,
+.filter-button.active,
+.category-filter.active,
+.tab-button.active {
+  background: linear-gradient(135deg, #087963f7, #07515afc);
+  border: 1px solid #ffffff7a;
+  color: white;
+  font-weight: 650;
+  box-shadow:
+    inset 0 1px 0 #ffffff52,
+    0 5px 14px #00514526;
+}
+.primary-button,
+.save-account-button {
+  border-radius: 14px;
+  min-height: 44px;
+  padding: 10px 15px;
+}
+.budget-add-button,
+.management-dialog .save-button {
+  width: 100%;
+}
+button:active:not(:disabled) {
+  filter: brightness(0.94);
+}
+.bottom-nav,
+.account-actions-menu,
+dialog:is(.transaction-dialog, .account-dialog, .management-dialog) {
+  background: var(--sheet);
+  border: var(--edge);
+  color: var(--text);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 12px 46px #0f365328;
+}
+dialog:is(.transaction-dialog, .account-dialog, .management-dialog)::backdrop {
+  background: #0f263d66;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+dialog:is(.transaction-dialog, .account-dialog, .management-dialog)
+  :is(input, select, textarea) {
+  font-size: 16px;
+  color: var(--text);
+  background: #ffffffae;
+  border: 1px solid #335e762e;
+  border-radius: 13px;
+  box-shadow: inset 0 2px 5px #12385308;
+}
+.close-button {
+  color: var(--muted);
+}
+.bottom-nav {
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  width: calc(100% - 20px);
+  padding: 5px;
+  border-radius: 24px;
+  background: var(--dock, var(--sheet));
+}
+.bottom-nav a {
+  gap: 4px;
+  min-width: 0;
+  min-height: 52px;
+  border-radius: 18px;
+  font-weight: 550;
+}
+.bottom-nav svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bottom-nav a.active {
+  background: #0c947c1c;
+  color: #005c50;
+  box-shadow: inset 0 1px 2px #006d5d12;
+}
+.add-transaction-fab {
+  bottom: calc(84px + env(safe-area-inset-bottom));
+}
+@media (max-width: 380px) {
+  .balance-card,
+  .accounts-total-card {
+    padding: 18px;
+  }
+  .balance-summary {
+    gap: 6px;
+  }
+  .balance-summary div {
+    padding: 9px;
+  }
+  .bottom-nav {
+    width: calc(100% - 10px);
+    padding-inline: 3px;
+  }
+  .back-link {
+    flex-basis: 36px;
+    height: 36px;
+  }
+  .filter-button {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+}
+@supports (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  :root {
+    --dock: linear-gradient(135deg, #ffffffe6, #effbffbd);
+  }
+}
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  :root {
+    --pane: #f6fbffed;
+    --sheet: #f8fcff;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --pane: #f8fcff;
+    --sheet: white;
+    --dock: white;
+    --glass-blur: none;
+  }
+  body::before {
+    background: #e8f3f6;
+  }
+  .balance-card,
+  .accounts-total-card {
+    background: #143c51;
+  }
+  .balance-card::before,
+  .accounts-total-card::before {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-actions a,
+  .add-transaction-fab {
+    transition: none;
+  }
+}

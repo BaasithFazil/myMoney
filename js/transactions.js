@@ -1,3 +1,5 @@
+import { historyRows, deleteTransfer } from "./ledger.js";
+import { setupSchedules, openTransfer, notify } from "./schedules.js";
 import { initializeDatabase } from "./db.js";
 
 const db = await initializeDatabase();
@@ -8,15 +10,6 @@ const form = $("transactionForm");
 
 let selectedType = "expense";
 let currentFilter = "all";
-
-const categoryIcons = {
-  Food: "🍔",
-  Transport: "🚗",
-  Shopping: "🛍️",
-  Bills: "🧾",
-  Salary: "💰",
-  "Other Income": "💵",
-};
 
 function formatMoney(minorUnits) {
   return new Intl.NumberFormat("en-LK", {
@@ -125,19 +118,28 @@ function createTransactionItem(transaction, category, account) {
 
   const icon = document.createElement("div");
   icon.className = "transaction-icon";
-  icon.textContent = categoryIcons[category?.name] || "💳";
+  icon.classList.add(transaction.type);
+  icon.textContent = { transfer: "⇄", income: "↙", expense: "↗" }[
+    transaction.type
+  ];
 
   const details = document.createElement("div");
   details.className = "transaction-details";
 
   const title = document.createElement("strong");
-  title.textContent = category?.name || "Uncategorised";
+  title.textContent = transaction.route || category?.name || "Uncategorised";
 
   const subtitle = document.createElement("small");
   subtitle.textContent =
     `${account?.name || "Unknown account"} · ${transaction.date}` +
     (transaction.note ? ` · ${transaction.note}` : "");
 
+  if (transaction.route)
+    subtitle.textContent = [transaction.date, transaction.note]
+      .filter(Boolean)
+      .join(" · ");
+  if (transaction.recurring_id)
+    subtitle.textContent = "Scheduled entry · " + subtitle.textContent;
   details.append(title, subtitle);
 
   const right = document.createElement("div");
@@ -146,7 +148,11 @@ function createTransactionItem(transaction, category, account) {
   const amount = document.createElement("div");
   amount.className = `transaction-amount ${transaction.type}`;
 
-  const sign = transaction.type === "income" ? "+" : "-";
+  const sign = transaction.route
+    ? "⇄"
+    : transaction.type === "income"
+      ? "+"
+      : "-";
   amount.textContent = `${sign} ${formatMoney(transaction.amount_minor)}`;
 
   const deleteButton = document.createElement("button");
@@ -155,21 +161,45 @@ function createTransactionItem(transaction, category, account) {
   deleteButton.textContent = "Delete";
 
   deleteButton.addEventListener("click", async () => {
-    const confirmed = confirm("Delete this transaction?");
+    const confirmed = confirm(
+      transaction.route
+        ? "Delete this transfer and reverse both balance changes?"
+        : "Delete this transaction?",
+    );
     if (!confirmed) return;
 
-    await db.transactions.delete(transaction.id);
+    try {
+      if (transaction.route) await deleteTransfer(db, transaction.id);
+      else await db.transactions.delete(transaction.id);
+      notify("Entry deleted.");
+    } catch (e) {
+      notify(e.message);
+      return;
+    }
     await renderTransactions();
   });
 
-  right.append(amount, deleteButton);
+  right.append(amount);
+  if (transaction.route) {
+    const edit = document.createElement("button");
+    edit.className = "edit-transfer";
+    edit.textContent = "Edit";
+    edit.onclick = () => openTransfer(transaction);
+    right.append(edit);
+  }
+  right.append(deleteButton);
   item.append(icon, details, right);
 
   return item;
 }
 
 async function renderTransactions() {
-  const transactions = await db.transactions.toArray();
+  const accounts = await db.accounts.toArray();
+  const transactions = historyRows(
+    await db.transactions.toArray(),
+    await db.transfers.toArray(),
+    accounts,
+  );
 
   transactions.sort((a, b) => {
     const dateComparison = b.date.localeCompare(a.date);
@@ -179,7 +209,6 @@ async function renderTransactions() {
     return (b.created_at || "").localeCompare(a.created_at || "");
   });
 
-  const accounts = await db.accounts.toArray();
   const categories = await db.categories.toArray();
 
   const accountMap = new Map(accounts.map((item) => [item.id, item]));
@@ -232,15 +261,15 @@ document.querySelectorAll(".type-button").forEach((button) => {
 });
 
 document.querySelectorAll(".filter-button").forEach((button) => {
-  button.addEventListener("click", () => {
+  button.onclick = async () => {
     currentFilter = button.dataset.filter;
 
     document.querySelectorAll(".filter-button").forEach((item) => {
       item.classList.toggle("active", item === button);
     });
 
-    renderTransactions();
-  });
+    await renderTransactions();
+  };
 });
 
 form.addEventListener("submit", async (event) => {
@@ -302,3 +331,5 @@ form.addEventListener("submit", async (event) => {
 
 await loadAccounts();
 await renderTransactions();
+
+await setupSchedules(db, renderTransactions);

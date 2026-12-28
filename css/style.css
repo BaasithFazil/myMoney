@@ -250,7 +250,9 @@ h2 {
   border: 1px solid transparent;
   border-radius: 18px;
   text-decoration: none;
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .dashboard-actions a:hover {
@@ -287,7 +289,9 @@ h2 {
   box-shadow: 0 8px 24px rgba(22, 163, 106, 0.32);
   text-decoration: none;
   white-space: nowrap;
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .add-transaction-fab:hover {
@@ -425,4 +429,61 @@ h2 {
 
 .transaction-amount.income {
   color: #148454;
+}
+body {
+  padding-top: env(safe-area-inset-top);
+}
+main {
+  padding-bottom: calc(135px + env(safe-area-inset-bottom)) !important;
+}
+.transaction-amount.transfer,
+.transaction-icon.transfer {
+  color: #3159ad;
+}
+.schedule-row,
+.schedule-notice {
+  display: block;
+  background: white;
+  padding: 14px;
+  margin: 9px 0;
+  border-radius: 14px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.schedule-notice {
+  color: #147d52;
+}
+.schedule-row small {
+  display: block;
+  color: #53665e;
+  margin-top: 6px;
+  line-height: 1.6;
+}
+.schedule-row .attention {
+  color: #a13c26;
+}
+.recent-transaction {
+  overflow-wrap: anywhere;
+}
+#goalSummary progress {
+  display: block;
+  width: 100%;
+  margin: 7px 0;
+  accent-color: #147d52;
+}
+.bottom-nav a {
+  flex: 1;
+  min-height: 44px;
+  justify-content: center;
+}
+@media (max-width: 350px) {
+  .bottom-nav {
+    padding-inline: 2px;
+  }
+  .bottom-nav a {
+    font-size: 9px;
+  }
+}
+#sheet h2 {
+  overflow-wrap: anywhere;
 }

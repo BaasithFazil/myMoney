@@ -2,13 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f7f6" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#dcf4f0" />
     <title>Categories & Budgets | MyMoney</title>
 
     <link rel="manifest" href="./manifest.json" />
     <link rel="stylesheet" href="./css/style.css" />
     <link rel="stylesheet" href="./css/categories.css" />
+    <link rel="stylesheet" href="./css/glass.css" />
   </head>
   <body>
     <main class="categories-page">
@@ -98,10 +102,31 @@
       </section>
 
       <nav class="bottom-nav">
-        <a href="index.html">Home</a>
-        <a href="transactions.html">Transactions</a>
-        <a href="accounts.html">Accounts</a>
-        <a href="analytics.html">Analytics</a>
+        <a href="index.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#index"></use></svg
+          >Home</a
+        ><a href="transactions.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#transactions"></use></svg
+          >History</a
+        ><a href="accounts.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#accounts"></use></svg
+          >Accounts</a
+        ><a href="goals.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#goals"></use></svg
+          >Goals</a
+        ><a href="categories.html" class="active" aria-current="page"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#categories"></use></svg
+          >Budgets</a
+        ><a href="analytics.html"
+          ><svg aria-hidden="true">
+            <use href="./icons/navigation.svg#analytics"></use></svg
+          >Analytics</a
+        >
       </nav>
     </main>
 

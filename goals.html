@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#dcf4f0" />
+    <title>Savings goals | MyMoney</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/transactions.css" />
+    <link rel="stylesheet" href="./css/goals.css" />
+    <link rel="stylesheet" href="./css/glass.css" />
+  </head>
+  <body>
+    <main class="app goals">
+      <header class="topbar">
+        <div>
+          <span class="eyebrow">SAVINGS</span>
+          <h1>Goals</h1>
+        </div>
+        <button id="newGoal" class="primary-button">+ New goal</button>
+      </header>
+      <section class="balance-card" aria-label="Active goals">
+        <span class="muted">Set aside for active goals</span>
+        <h2 id="saved"></h2>
+        <progress id="overall" aria-label="Overall savings progress"></progress>
+        <div id="totals"></div>
+      </section>
+      <p class="help">
+        Set aside money already in your accounts. To move funds between
+        accounts, <a href="transactions.html#transfer">use Transfer</a>.
+      </p>
+      <div id="warnings" role="alert"></div>
+      <div id="feedback" role="status"></div>
+      <section>
+        <div class="section-heading"><h2>My goals</h2></div>
+        <div id="active"></div>
+      </section>
+      <details id="archive">
+        <summary id="archiveLabel">Archived goals</summary>
+        <p class="help">
+          Archived savings stay reserved. Restore a goal to withdraw its funds.
+        </p>
+        <div id="archived"></div>
+      </details>
+    </main>
+    <nav class="bottom-nav">
+      <a href="index.html"
+        ><svg aria-hidden="true">
+          <use href="./icons/navigation.svg#index"></use></svg
+        >Home</a
+      ><a href="transactions.html"
+        ><svg aria-hidden="true">
+          <use href="./icons/navigation.svg#transactions"></use></svg
+        >History</a
+      ><a href="accounts.html"
+        ><svg aria-hidden="true">
+          <use href="./icons/navigation.svg#accounts"></use></svg
+        >Accounts</a
+      ><a href="goals.html" class="active" aria-current="page"
+        ><svg aria-hidden="true">
+          <use href="./icons/navigation.svg#goals"></use></svg
+        >Goals</a
+      ><a href="categories.html"
+        ><svg aria-hidden="true">
+          <use href="./icons/navigation.svg#categories"></use></svg
+        >Budgets</a
+      ><a href="analytics.html"
+        ><svg aria-hidden="true">
+          <use href="./icons/navigation.svg#analytics"></use></svg
+        >Analytics</a
+      >
+    </nav>
+    <dialog id="sheet" class="transaction-dialog">
+      <form id="goalForm">
+        <div class="dialog-header">
+          <h2 id="title"></h2>
+          <button
+            type="button"
+            id="close"
+            class="close-button"
+            aria-label="Close"
+          >
+            ×
+          </button>
+        </div>
+        <fieldset id="settings">
+          <label
+            >Goal name<input
+              name="name"
+              maxlength="64"
+              placeholder="Emergency fund"
+              required
+          /></label>
+          <label
+            >Linked account<select name="account_id" required></select
+          ></label>
+          <label>Deadline<input type="date" name="deadline" required /></label>
+          <div class="appearance">
+            <label
+              >Icon<select name="icon">
+                <option>🎯</option>
+                <option>🏠</option>
+                <option>🚗</option>
+                <option>✈️</option>
+                <option>🎓</option>
+                <option>🛟</option>
+                <option>💻</option>
+                <option>🌱</option>
+                <option>💍</option>
+                <option>🎁</option>
+              </select></label
+            >
+            <label
+              >Colour<input name="color" type="color" value="#147d52"
+            /></label>
+          </div>
+        </fieldset>
+        <p class="help" id="hint"></p>
+        <label
+          ><span id="amountLabel"></span
+          ><input required name="amount" inputmode="decimal" placeholder="0.00"
+        /></label>
+        <label id="noteLabel"
+          >Note (optional)<input name="note" maxlength="140"
+        /></label>
+        <p id="error" role="alert" class="form-error"></p>
+        <button class="primary-button save-button" id="save"></button>
+      </form>
+    </dialog>
+    <script type="module" src="./js/goals.js"></script>
+  </body>
+</html>

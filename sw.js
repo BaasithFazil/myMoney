@@ -1,10 +1,20 @@
-const CACHE_NAME = "mymoney-shell-v8";
+const CACHE_NAME = "mymoney-shell-v11";
 
 const APP_FILES = [
   "./",
+  "./js/ledger.js",
+  "./goals.html",
+  "./js/goals.js",
+  "./js/savings.js",
+  "./css/goals.css",
+  "./js/recurring.js",
+  "./js/schedules.js",
+  "./js/vendor/dexie.mjs",
   "./index.html",
   "./manifest.json",
   "./css/style.css",
+  "./css/glass.css",
+  "./icons/navigation.svg",
   "./js/app.js",
   "./js/db.js",
   "./icons/icon.svg",
@@ -38,7 +48,9 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== CACHE_NAME)
+            .filter(
+              (key) => key.startsWith("mymoney-shell-") && key !== CACHE_NAME,
+            )
             .map((key) => caches.delete(key)),
         ),
       )
@@ -53,14 +65,9 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  // Use network first for the Dexie library.
-  if (url.origin !== self.location.origin) {
-    event.respondWith(fetch(request).catch(() => caches.match(request)));
-    return;
-  }
-
+  if (url.origin !== self.location.origin) return;
   event.respondWith(
-    caches.match(request).then((cached) => {
+    caches.match(request, { ignoreSearch: true }).then((cached) => {
       return (
         cached ||
         fetch(request).then((response) => {

@@ -266,3 +266,132 @@
     font-size: 15px;
   }
 }
+.filter-tabs {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.filter-button {
+  padding: 10px 7px;
+  font-size: 13px;
+  flex: 1;
+}
+.entry-actions {
+  display: flex;
+  gap: 8px;
+}
+.entry-actions button,
+#schedules button,
+.edit-transfer {
+  border: 0;
+  border-radius: 12px;
+  background: #e5f3eb;
+  color: #116943;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.entry-actions button {
+  flex: 1;
+}
+#schedules {
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+#schedules summary {
+  padding: 12px 0;
+  color: #147d52;
+  font-weight: 600;
+  cursor: pointer;
+}
+#schedules button {
+  margin: 6px 4px 0 0;
+}
+#feedback {
+  color: #116943;
+  font-size: 14px;
+}
+.transaction-dialog {
+  margin: auto auto 0;
+  border-radius: 22px 22px 0 0;
+  width: 100%;
+  padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  max-height: 92dvh;
+}
+.transaction-dialog fieldset {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+.transaction-dialog input,
+.transaction-dialog select {
+  font-size: 16px;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 5px;
+}
+.transaction-details small,
+.transaction-right {
+  overflow-wrap: anywhere;
+}
+.transaction-right {
+  max-width: 45%;
+}
+.transaction-amount {
+  white-space: normal;
+}
+.transaction-icon.income {
+  color: #147d52;
+}
+.transaction-icon.expense {
+  color: #be3838;
+  background: #fff0f0;
+}
+.transaction-icon.transfer {
+  background: #eef3ff;
+}
+.delete-transaction {
+  color: #a13c26;
+  font-size: 13px;
+  min-height: 40px;
+  display: inline-block;
+}
+.edit-transfer {
+  background: transparent;
+  padding: 6px;
+}
+.transactions-page .primary-button,
+.transaction-dialog .primary-button {
+  border: 0;
+  border-radius: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  background: #147d52;
+}
+.transactions-header .primary-button {
+  white-space: nowrap;
+}
+.transaction-dialog [hidden] {
+  display: none;
+}
+.transaction-dialog .close-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+@media (max-width: 380px) {
+  .transaction-item {
+    gap: 7px;
+    padding: 10px;
+  }
+  .transaction-icon {
+    width: 30px;
+    height: 34px;
+  }
+  .transactions-header {
+    gap: 7px;
+  }
+  .transactions-header h1 {
+    font-size: 19px;
+  }
+}

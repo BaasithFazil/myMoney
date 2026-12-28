@@ -1,3 +1,9 @@
+import {
+  calculateAccountBalance,
+  getAccountNetBalance,
+  reservedMinor,
+  updateAccountDetails,
+} from "./ledger.js";
 import { initializeDatabase } from "./db.js";
 
 const db = await initializeDatabase();
@@ -39,34 +45,6 @@ function toMinorUnits(value) {
   }
 
   return Math.round((number + Number.EPSILON) * 100);
-}
-
-function calculateAccountBalance(account, transactions) {
-  const accountTransactions = transactions.filter(
-    (transaction) => transaction.account_id === account.id,
-  );
-
-  const income = accountTransactions
-    .filter((transaction) => transaction.type === "income")
-    .reduce((total, transaction) => total + transaction.amount_minor, 0);
-
-  const expenses = accountTransactions
-    .filter((transaction) => transaction.type === "expense")
-    .reduce((total, transaction) => total + transaction.amount_minor, 0);
-
-  if (account.type === "credit_card") {
-    return (account.opening_balance_minor || 0) + expenses - income;
-  }
-
-  return (account.opening_balance_minor || 0) + income - expenses;
-}
-
-function getAccountNetBalance(accounts, transactions) {
-  return accounts.reduce((total, account) => {
-    const balance = calculateAccountBalance(account, transactions);
-
-    return total + (account.type === "credit_card" ? -balance : balance);
-  }, 0);
 }
 
 function updateBalanceHint() {
@@ -115,7 +93,7 @@ async function openEditDialog(id) {
   dialog.showModal();
 }
 
-function createAccountCard(account, transactions) {
+function createAccountCard(account, transactions, transfers, entries) {
   const card = document.createElement("article");
   card.className = "account-card";
 
@@ -190,7 +168,11 @@ function createAccountCard(account, transactions) {
   const balance = document.createElement("p");
   balance.className = "account-balance";
 
-  const currentBalance = calculateAccountBalance(account, transactions);
+  const currentBalance = calculateAccountBalance(
+    account,
+    transactions,
+    transfers,
+  );
   balance.textContent = formatMoney(currentBalance);
 
   const status = document.createElement("p");
@@ -201,8 +183,13 @@ function createAccountCard(account, transactions) {
       ? "Outstanding debt"
       : account.archived
         ? "Archived"
-        : "Opening balance";
+        : "Current balance";
 
+  const reserved = reservedMinor(
+    entries.filter((e) => e.account_id === account.id),
+  );
+  if (reserved)
+    status.textContent += " · " + formatMoney(reserved) + " reserved for goals";
   card.append(top, name, type, balance, status);
 
   if (account.archived) {
@@ -213,9 +200,11 @@ function createAccountCard(account, transactions) {
 }
 
 async function renderAccounts() {
-  const [accounts, transactions] = await Promise.all([
+  const [accounts, transactions, transfers, entries] = await Promise.all([
     db.accounts.toArray(),
     db.transactions.toArray(),
+    db.transfers.toArray(),
+    db.savings_contributions.toArray(),
   ]);
 
   const active = accounts.filter((account) => !account.archived);
@@ -228,18 +217,22 @@ async function renderAccounts() {
   archivedList.replaceChildren();
 
   active.forEach((account) => {
-    activeList.append(createAccountCard(account, transactions));
+    activeList.append(
+      createAccountCard(account, transactions, transfers, entries),
+    );
   });
 
   archived.forEach((account) => {
-    archivedList.append(createAccountCard(account, transactions));
+    archivedList.append(
+      createAccountCard(account, transactions, transfers, entries),
+    );
   });
 
   $("accountsEmpty").hidden = active.length !== 0;
   $("archivedEmpty").hidden = archived.length !== 0;
 
   $("accountsTotal").textContent = formatMoney(
-    getAccountNetBalance(active, transactions),
+    getAccountNetBalance(active, transactions, transfers),
   );
 
   $("accountsCount").textContent =
@@ -265,20 +258,7 @@ form.addEventListener("submit", async (event) => {
     const now = new Date().toISOString();
 
     if (id) {
-      const existing = await db.accounts.get(id);
-
-      if (!existing) {
-        throw new Error("Account not found.");
-      }
-
-      // Existing account balances must not be reset after
-      // transactions are introduced in Phase 3.
-      await db.accounts.update(id, {
-        name,
-        type,
-        color,
-        updated_at: now,
-      });
+      await updateAccountDetails(db, id, { name, type, color });
     } else {
       await db.accounts.add({
         id: crypto.randomUUID(),
