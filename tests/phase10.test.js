@@ -12,6 +12,8 @@ import {
   expired,
   grantNavigation,
   consumeNavigation,
+  touchTab,
+  revokeTab,
   setPrivacy,
 } from "../js/security.js";
 import { enroll, authenticate } from "../js/passkeys.js";
@@ -385,9 +387,78 @@ test("every destination enforces direct launch authentication and renders with a
     if (file === "settings.html") {
       assert.equal(el("lockMinutes").value, "1");
       assert.equal(el("securityAction").value, "pin");
-      assert.match(el("version").textContent, /10\.0\.0/);
+      assert.match(el("version").textContent, /10\.0\.1/);
     }
     el("lockNow").click();
     assert.equal(el("workspace").hidden, true);
   }
+});
+
+test("rotating grants honor activity, inactivity and manual revocation", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
+  const current = await readSecurity();
+  const token = await grantNavigation(current, null);
+  t.mock.timers.tick(45000);
+  await touchTab(token, current, Date.now());
+  t.mock.timers.tick(20000);
+  assert.equal(await consumeNavigation(current, null, token), true);
+  assert.equal(await consumeNavigation(current, null, token), false);
+  const idle = await grantNavigation(current, null);
+  t.mock.timers.tick(current.minutes * 60000);
+  assert.equal(await consumeNavigation(current, null, idle), false);
+  const locked = await grantNavigation(current, null);
+  await revokeTab(locked);
+  assert.equal(await consumeNavigation(current, null, locked), false);
+});
+
+test("one PIN unlock survives app tab switches, redirects and Back, but not locking or reload", async () => {
+  const storage = new JSDOM("", { url: scope }).window.sessionStorage;
+  let step = 0;
+  async function visit(file, path = file, type = "navigate") {
+    const { window } = new JSDOM(read(file), { url: scope + path });
+    for (const k of ["window", "document", "location", "Option", "FormData"])
+      globalThis[k] = window[k];
+    globalThis.sessionStorage = storage;
+    window.isSecureContext = true;
+    window.scrollTo = () => {};
+    window.performance.getEntriesByType = () => [{ type }];
+    await import("../js/boot.js?visit=" + step++);
+  }
+  const el = (id) => document.getElementById(id);
+  async function unlock() {
+    el("unlockPin").value = pin;
+    el("unlockButton").click();
+    for (let i = 0; i < 250 && el("workspace").hidden; i++)
+      await new Promise((resolve) => setTimeout(resolve, 15));
+    assert.equal(el("workspace").hidden, false);
+  }
+  const leave = () =>
+    window.dispatchEvent(
+      new window.PageTransitionEvent("pagehide", { persisted: true }),
+    );
+  await visit("index.html", "");
+  assert.equal(el("workspace").hidden, true);
+  await unlock();
+  for (const [file, path, type] of [
+    ["transactions.html"],
+    ["accounts.html", "accounts"],
+    ["index.html", ""],
+    ["goals.html"],
+    ["index.html", "", "back_forward"],
+  ]) {
+    const previous = storage.getItem("mymoney-tab");
+    leave();
+    await visit(file, path, type);
+    assert.equal(el("workspace").hidden, false, file);
+    assert.notEqual(storage.getItem("mymoney-tab"), previous);
+  }
+  el("lockNow").click();
+  assert.equal(storage.getItem("mymoney-tab"), null);
+  leave();
+  await visit("accounts.html");
+  assert.equal(el("workspace").hidden, true);
+  await unlock();
+  leave();
+  await visit("accounts.html", "accounts.html", "reload");
+  assert.equal(el("workspace").hidden, true);
 });

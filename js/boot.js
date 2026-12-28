@@ -6,6 +6,8 @@ import {
   passkeySuccess,
   grantNavigation,
   consumeNavigation,
+  touchTab,
+  revokeTab,
   expired,
   setPrivacy,
 } from "./security.js";
@@ -27,6 +29,20 @@ const pages = [
   "settings",
 ];
 const tokenKey = "mymoney-navigation";
+const tabKey = "mymoney-tab";
+const historyKey = "mymoney-history-return";
+let tabToken, refreshTimer;
+function clearSession() {
+  clearTimeout(refreshTimer);
+  refreshTimer = undefined;
+  try {
+    sessionStorage.removeItem(tabKey);
+    sessionStorage.removeItem(tokenKey);
+    sessionStorage.removeItem(historyKey);
+  } catch {}
+  if (tabToken) revokeTab(tabToken).catch(() => {});
+  tabToken = undefined;
+}
 let state,
   unlocked = false,
   loaded = false,
@@ -72,6 +88,7 @@ function blocked(until) {
   tick();
 }
 function failure() {
+  clearSession();
   workspace.hidden = true;
   workspace.inert = true;
   unlocked = false;
@@ -81,6 +98,7 @@ function failure() {
     "Unable to open MyMoney. Check HTTPS, browser storage and available space, then reload. Do not clear site data.";
 }
 function lock() {
+  clearSession();
   unlocked = false;
   clearTimeout(timer);
   for (const field of workspace.querySelectorAll("input[type=password]"))
@@ -133,6 +151,13 @@ function activity(event) {
     return;
   }
   lastActivity = Date.now();
+  // Coalesce keyboard and scroll events instead of writing on every frame.
+  if (!refreshTimer && tabToken) {
+    refreshTimer = setTimeout(() => {
+      refreshTimer = undefined;
+      if (unlocked) touchTab(tabToken, state, lastActivity).catch(() => {});
+    }, 3000);
+  }
 }
 
 async function unlock() {
@@ -151,6 +176,14 @@ async function unlock() {
   if (latest.revision !== state.revision || latest.privacy !== state.privacy) {
     location.reload();
     return;
+  }
+  if (state.enabled) {
+    try {
+      tabToken = await grantNavigation(state, null);
+      sessionStorage.setItem(tabKey, tabToken);
+    } catch {
+      // The current page remains usable when session storage is unavailable.
+    }
   }
   $("lockNow").hidden = !state.enabled;
   $("privacyToggle").textContent = state.privacy
@@ -224,19 +257,6 @@ $("lockNow").onclick = () => {
   channel?.postMessage("lock");
 };
 
-async function navigate(url) {
-  if (!unlocked) return;
-  try {
-    if (state.enabled) {
-      const token = await grantNavigation(state, url.pathname);
-      if (!unlocked) return;
-      sessionStorage.setItem(tokenKey, token);
-    }
-  } catch {
-    /* A browser blocking session storage will ask for a fresh PIN. */
-  }
-  if (unlocked) location.assign(url.href);
-}
 workspace.addEventListener("click", (e) => {
   const link = e.target.closest("a[href]");
   if (
@@ -253,14 +273,8 @@ workspace.addEventListener("click", (e) => {
   )
     return;
   const url = new URL(link.href);
-  if (
-    url.origin !== location.origin ||
-    url.pathname === location.pathname ||
-    !url.pathname.endsWith(".html")
-  )
-    return;
-  e.preventDefault();
-  navigate(url);
+  if (url.origin !== location.origin) return;
+  if (url.href === location.href) e.preventDefault();
 });
 $("privacyToggle").onclick = async () => {
   try {
@@ -310,10 +324,21 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", () => {
   document.documentElement.classList.add("screened");
-  if (unlocked && state.enabled) lock();
+  // Suspend this document. The destination consumes the grant and rotates it.
+  clearTimeout(timer);
+  clearTimeout(refreshTimer);
+  unlocked = false;
+  workspace.hidden = true;
+  workspace.inert = true;
 });
 window.addEventListener("pageshow", (event) => {
-  if (event.persisted) location.reload();
+  if (!event.persisted) return;
+  // Refresh financial data on Back/Forward using the *current* tab grant,
+  // never the stale unlocked state of a cached document.
+  try {
+    sessionStorage.setItem(historyKey, "1");
+  } catch {}
+  location.reload();
 });
 
 async function start() {
@@ -321,14 +346,22 @@ async function start() {
     throw Error();
   state = await readSecurity();
   document.documentElement.classList.toggle("private", state.privacy);
-  let token;
+  let token, tab, historyReturn;
   try {
     token = sessionStorage.getItem(tokenKey);
+    tab = sessionStorage.getItem(tabKey);
+    historyReturn = sessionStorage.getItem(historyKey);
+    sessionStorage.removeItem(historyKey);
+    sessionStorage.removeItem(tabKey);
     sessionStorage.removeItem(tokenKey);
   } catch {}
+  const navigation =
+    window.performance.getEntriesByType?.("navigation")[0]?.type;
+  const activeTab = await consumeNavigation(state, null, tab);
   if (
     !state.enabled ||
-    (await consumeNavigation(state, location.pathname, token))
+    (await consumeNavigation(state, location.pathname, token)) ||
+    (activeTab && !window.opener && (navigation !== "reload" || historyReturn))
   )
     await unlock();
   else lock();

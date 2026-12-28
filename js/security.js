@@ -142,8 +142,8 @@ export function passkeySuccess(s) {
 export const expired = (last, minutes, now = Date.now()) =>
   now < last || now - last >= minutes * 60000;
 
-// Only deliberate same-tab page transitions receive a short, single-use grant.
-// No reusable "logged in" flag survives a reload or a fresh launch.
+// A null destination is a rotating tab grant. Explicit reload grants stay
+// bound to a single path (e.g. when changing the privacy setting).
 export async function grantNavigation(s, destination) {
   return device.transaction("rw", table, device.navigation, async () => {
     const current = await table.get("security");
@@ -155,10 +155,28 @@ export async function grantNavigation(s, destination) {
       token,
       destination,
       revision: s.revision,
-      expires: Date.now() + 10000,
+      expires: Date.now() + (destination === null ? s.minutes * 60000 : 10000),
     });
     return token;
   });
+}
+export async function touchTab(token, state, activity) {
+  if (!token) return;
+  await device.transaction("rw", device.navigation, async () => {
+    const grant = await device.navigation.get(token);
+    if (
+      grant?.destination === null &&
+      grant.revision === state.revision &&
+      grant.expires > activity
+    ) {
+      await device.navigation.update(token, {
+        expires: activity + state.minutes * 60000,
+      });
+    }
+  });
+}
+export function revokeTab(token) {
+  return device.navigation.delete(token);
 }
 export async function consumeNavigation(s, destination, token) {
   if (!token || !s.verifier) return false;
@@ -169,6 +187,7 @@ export async function consumeNavigation(s, destination, token) {
       !!grant &&
       grant.destination === destination &&
       grant.expires > Date.now() &&
+      grant.expires <= Date.now() + s.minutes * 60000 &&
       grant.revision === s.revision &&
       (await table.get("security")).revision === s.revision
     );

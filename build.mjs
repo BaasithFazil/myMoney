@@ -36,7 +36,7 @@ for (const file of assets) {
 const release = digest.digest("hex").slice(0, 16);
 writeFileSync(
   "dist/sw.js",
-  worker.replace("mymoney-shell-v13-", "mymoney-shell-v13-" + release + "-"),
+  worker.replace("mymoney-shell-v14-", "mymoney-shell-v14-" + release + "-"),
 );
 writeFileSync("dist/.nojekyll", "");
 console.log("Built MyMoney static release " + release + " in dist.");
