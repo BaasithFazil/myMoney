@@ -1,4 +1,4 @@
-﻿import "fake-indexeddb/auto";
+import "fake-indexeddb/auto";
 import test, { beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
@@ -153,7 +153,7 @@ test("startup income, both forms, history and dashboard", async () => {
     };
   }
   page("transactions");
-  await import("../js/transactions.js");
+  await (await import("../js/transactions.js")).mount();
   assert.equal(await db.transactions.count(), 1);
   const el = (id) => document.getElementById(id);
   for (const action of ["transfer", "schedule"]) {
@@ -178,15 +178,15 @@ test("startup income, both forms, history and dashboard", async () => {
 
   assert.equal(document.querySelectorAll(".transaction-item").length, 1);
   page("index");
-  await import("../js/app.js");
+  await (await import("../js/app.js")).mount();
   assert.match(el("recentTransactions").textContent, /Cash → Card/);
   assert.match(el("scheduleList").textContent, /Internet/);
   assert.match(el("totalBalance").textContent, /20\.66/);
   page("accounts");
-  await import("../js/accounts.js");
+  await (await import("../js/accounts.js")).mount();
   assert.match(el("accountsTotal").textContent, /20\.66/);
   page("analytics");
-  await import("../js/analytics.js");
+  await (await import("../js/analytics.js")).mount();
   assert.match(el("analyticsExpenses").textContent, /12\.34/);
   assert.match(el("analyticsIncome").textContent, /3\.00/);
   assert.match(el("analyticsSavings").textContent, /9\.34/);
@@ -199,6 +199,6 @@ test("startup income, both forms, history and dashboard", async () => {
     year: now.getFullYear(),
   });
   page("categories");
-  await import("../js/categories.js");
+  await (await import("../js/categories.js")).mount();
   assert.match(el("totalBudgetSpent").textContent, /12\.34/);
 });

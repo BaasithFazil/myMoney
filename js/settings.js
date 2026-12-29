@@ -1,9 +1,9 @@
-﻿import { configure, intervals } from "./security.js";
+import { configure, intervals } from "./security.js";
 import { platformAvailable, enroll } from "./passkeys.js";
 import { storageStatus, requestStorage, version } from "./pwa.js";
 
-export async function settings(state, registration, changed) {
-  const $ = (id) => document.getElementById(id);
+export async function mount(root, { state, registration, changed }) {
+  const $ = (id) => root.querySelector("#" + id);
   const form = $("securityForm"),
     action = $("securityAction"),
     message = $("securityError");

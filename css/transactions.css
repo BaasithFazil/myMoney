@@ -311,13 +311,6 @@
   color: #116943;
   font-size: 14px;
 }
-.transaction-dialog {
-  margin: auto auto 0;
-  border-radius: 22px 22px 0 0;
-  width: 100%;
-  padding-bottom: calc(22px + env(safe-area-inset-bottom));
-  max-height: 92dvh;
-}
 .transaction-dialog fieldset {
   padding: 0;
   border: 0;

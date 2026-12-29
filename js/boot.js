@@ -14,20 +14,12 @@ import {
 import { platformAvailable, authenticate } from "./passkeys.js";
 import { registerUpdates } from "./pwa.js";
 
+import { createRouter } from "./router.js";
 mountShell();
 const $ = (id) => document.getElementById(id);
 const workspace = $("workspace");
 const page = document.querySelector("script[data-page]").dataset.page;
-const pages = [
-  "app",
-  "transactions",
-  "accounts",
-  "categories",
-  "analytics",
-  "goals",
-  "data",
-  "settings",
-];
+let router;
 const tokenKey = "mymoney-navigation";
 const tabKey = "mymoney-tab";
 const historyKey = "mymoney-history-return";
@@ -98,6 +90,7 @@ function failure() {
     "Unable to open MyMoney. Check HTTPS, browser storage and available space, then reload. Do not clear site data.";
 }
 function lock() {
+  router?.suspend();
   clearSession();
   unlocked = false;
   clearTimeout(timer);
@@ -162,14 +155,17 @@ function activity(event) {
 
 async function unlock() {
   if (!loaded) {
-    if (!pages.includes(page)) throw Error();
-    if (page === "settings") {
-      const { settings } = await import("./settings.js");
-      await settings(state, registration, () => {
+    router = await createRouter({
+      workspace,
+      page,
+      canNavigate: () => unlocked,
+      state,
+      registration,
+      changed: () => {
         channel?.postMessage("changed");
         location.reload();
-      });
-    } else await import("./" + page + ".js");
+      },
+    });
     loaded = true;
   }
   const latest = await readSecurity();
@@ -196,7 +192,7 @@ async function unlock() {
   unlocked = true;
   lastActivity = Date.now();
   checkIdle();
-  if (location.hash === "#schedules") $("schedules")?.scrollIntoView();
+  await router.resume();
 }
 async function submit(passkey) {
   if (busy || unlocked) return;
@@ -257,25 +253,6 @@ $("lockNow").onclick = () => {
   channel?.postMessage("lock");
 };
 
-workspace.addEventListener("click", (e) => {
-  const link = e.target.closest("a[href]");
-  if (
-    !link ||
-    !state.enabled ||
-    e.defaultPrevented ||
-    e.button ||
-    e.ctrlKey ||
-    e.metaKey ||
-    e.shiftKey ||
-    e.altKey ||
-    link.target ||
-    link.download
-  )
-    return;
-  const url = new URL(link.href);
-  if (url.origin !== location.origin) return;
-  if (url.href === location.href) e.preventDefault();
-});
 $("privacyToggle").onclick = async () => {
   try {
     state = await setPrivacy(state, !state.privacy);

@@ -156,3 +156,96 @@ main header .text-button {
       max(12px, env(safe-area-inset-right));
   }
 }
+
+/* One dock stays mounted while the active view changes. */
+.bottom-nav:has(.tab-indicator) {
+  --gutter: 5px;
+  padding-inline: var(--gutter);
+  isolation: isolate;
+}
+.bottom-nav .tab-indicator {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  top: 5px;
+  bottom: 5px;
+  left: var(--gutter);
+  width: calc((100% - 2 * var(--gutter)) / 6);
+  transform: translateX(calc(var(--tab) * 100%));
+  border-radius: 18px;
+  background: linear-gradient(145deg, #c2f1e7d9, #98dac95c);
+  box-shadow:
+    inset 0 1px 0 #ffffffbf,
+    0 2px 8px #0665510b;
+}
+.bottom-nav .tab-indicator ~ a.active {
+  background: transparent;
+  box-shadow: none;
+}
+.bottom-nav a,
+.device-bar a,
+button,
+.add-transaction-fab {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.route-view main h1:focus {
+  outline: none;
+}
+.route-view #schedules {
+  scroll-margin-top: calc(env(safe-area-inset-top) + 12px);
+}
+.route-view dialog {
+  position: fixed;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  margin: auto;
+  width: calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  border-radius: 24px;
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 380px) {
+  .bottom-nav:has(.tab-indicator) {
+    --gutter: 3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tab-indicator {
+    transition: transform 230ms cubic-bezier(0.22, 0.72, 0.26, 1);
+  }
+  .bottom-nav a {
+    transition: color 160ms;
+  }
+  .bottom-nav svg,
+  button:not(.close-button),
+  .device-bar a {
+    transition: transform 140ms ease-out;
+  }
+  .bottom-nav a:active svg,
+  .device-bar a:active,
+  button:not(.close-button):active {
+    transform: scale(0.95);
+  }
+  .route-view dialog[open] {
+    animation: dialog-arrival 190ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  .route-view dialog[open]::backdrop {
+    animation: veil 190ms ease-out;
+  }
+}
+@keyframes dialog-arrival {
+  from {
+    opacity: 0.4;
+    transform: scale(0.96);
+  }
+}
+@keyframes veil {
+  from {
+    opacity: 0;
+  }
+}

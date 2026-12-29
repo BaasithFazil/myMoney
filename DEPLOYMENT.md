@@ -1,4 +1,4 @@
-﻿# MyMoney 10.0.1
+# MyMoney 11.0.1
 
 ## Before updating
 
@@ -31,6 +31,10 @@ Publish only the contents of **dist/**. The build copies a public allowlist, inc
 - Import the repository as a static project, use the Other preset and a compatible Node version. The included [vercel.json](https://vercel.com/docs/project-configuration/vercel-json) runs node build.mjs, publishes dist and sets security headers. Keep the file-based URLs, without an SPA catch-all.
 - Use the same production hostname for passkeys. Disable injected analytics, tracking, preview toolbars or other third-party scripts. Check the deployed headers for the CSP, no-referrer, nosniff and anti-framing policies. Serve sw.js with revalidation and JavaScript MIME type.
 
+## Navigation
+
+The vanilla JavaScript router reuses the existing HTML files as screen templates. Keep each HTML file available at its existing path, including on GitHub Pages. A catch-all rewrite to index.html will break deep links. The service worker precaches all routes. Only static screen markup is cached in memory. Each visit rereads financial values from IndexedDB. Month selection, filters and tab scroll positions last until reload. Tapping the current tab scrolls to the top. Enable Reduce Motion to turn off transitions.
+
 ## Installation and offline updates
 
 On iPhone open the production URL in Safari, tap Share (possibly under More), then **Add to Home Screen**. Enable **Open as Web App** when offered and tap Add. Open from the icon online once. Menu placement differs by iOS version. See [Apple's installation instructions](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/27/ios/27). Android users can install from their browser menu when offered.
@@ -42,7 +46,7 @@ The worker caches only known public files. After a complete download, an update 
 ## Security boundaries
 
 - The first launch requires a six-digit PIN. Use **Security & app** to change it, disable it explicitly, choose 1–30 minutes of inactivity or register a passkey. The default is five minutes. Security changes require the current PIN while enabled. The fifth incorrect PIN starts a 30-second delay, doubling with each further failure up to 15 minutes. A valid unlock resets the count. The delay uses local time and storage.
-- A fresh launch or normal reload prompts again while enabled. Navigation and Back/Forward in the unlocked tab use a rotating one-use grant tied to the inactivity timer and current security settings. The tab stores only a random identifier. If session storage is blocked, navigation requires another unlock. Manual lock also signals other open tabs where BroadcastChannel works. Locking closes open dialogs. Privacy mode masks displayed money and preserves underlying values. Edit forms, financial descriptions, charts and downloaded files may still disclose information.
+- A fresh launch or normal reload prompts again while enabled. Tabs and browser Back/Forward run within one unlocked document. The PIN gate and idle timer remain mounted. The browser stores a short-lived, one-use random identifier for full-document transitions. Manual lock also signals other open tabs where BroadcastChannel works. Locking closes open dialogs. Privacy mode masks displayed money and preserves underlying values. Edit forms, financial descriptions, charts and downloaded files may still disclose information.
 - Device settings are separate in MyMoneyDevice. JSON backups and restores exclude PIN verification material, device settings and passkeys. There is no online reset or remote recovery. A registered passkey can unlock the interface to export a backup if you forget the PIN. Protect independent backups before relying on the lock.
 - The PIN verifier uses a fresh 16-byte salt and PBKDF2-HMAC-SHA-256 at 600,000 iterations following [OWASP password storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). A six-digit PIN has limited entropy. Local throttling does not protect against offline guessing or privileged access to the browser profile.
 - [WebAuthn](https://www.w3.org/TR/webauthn-3/) registration requires a compatible platform authenticator, public-key export and ES256 support. The app validates challenges, origin, relying party, user verification and signed assertions locally. Face ID is one possible device prompt. Touch ID, a device passcode or other system verification may appear instead. Passkey sync and offline availability depend on the platform. Device credentials may remain in the OS password manager after removal from MyMoney. There is no remote account or server-side enforcement.

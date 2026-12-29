@@ -1,10 +1,12 @@
-const CACHE_NAME = "mymoney-shell-v14-" + self.registration.scope;
+const CACHE_NAME = "mymoney-shell-v16-" + self.registration.scope;
 
 const APP_FILES = [
   "./",
   "./settings.html",
   "./css/device.css",
   "./js/boot.js",
+  "./js/router.js",
+  "./js/views.js",
   "./js/shell.js",
   "./js/security.js",
   "./js/passkeys.js",

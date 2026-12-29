@@ -23,7 +23,7 @@ db.version(2)
     await tx.table("settings").update("app", { "value.schemaVersion": 2 });
   });
 
-export async function initializeDatabase() {
+export async function initializeDatabase(root = globalThis.document) {
   await db.open();
 
   // Insert default categories only on first setup.
@@ -85,7 +85,7 @@ export async function initializeDatabase() {
       },
     });
 
-  if (typeof document !== "undefined") {
+  if (root) {
     try {
       const { posted, pending, blocked } = await processDue(db);
       if (posted || pending || blocked) {
@@ -99,7 +99,7 @@ export async function initializeDatabase() {
         ]
           .filter(Boolean)
           .join(" · ");
-        document.querySelector("main header").after(message);
+        root.querySelector("main header").after(message);
       }
     } catch {
       alert("Could not process schedules. Retry from History.");

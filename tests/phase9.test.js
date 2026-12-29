@@ -1,4 +1,4 @@
-﻿import "fake-indexeddb/auto";
+import "fake-indexeddb/auto";
 import test, { beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
@@ -352,7 +352,7 @@ test("data page previews and cancels without writes, then confirms CSV once", as
     this.open = false;
     this.onclose?.();
   };
-  await import("../js/data.js");
+  await (await import("../js/data.js")).mount();
   const el = (id) => document.getElementById(id);
   const file = new Blob([
     "date,type,account,category,amount,note\n2026-06-01,expense,Cash,Food,5,Test",

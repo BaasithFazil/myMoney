@@ -1,4 +1,4 @@
-﻿import "fake-indexeddb/auto";
+import "fake-indexeddb/auto";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -198,7 +198,7 @@ test("goal form, history and dashboard summary keep net, income and spending int
     };
   }
   page("goals");
-  await import("../js/goals.js");
+  await (await import("../js/goals.js")).mount();
   const el = (id) => document.getElementById(id);
   el("newGoal").click();
   const f = el("goalForm");
@@ -215,7 +215,7 @@ test("goal form, history and dashboard summary keep net, income and spending int
   assert.match(el("active").textContent, /First deposit/);
   assert.match(el("saved").textContent, /25\.25/);
   page("index");
-  await import("../js/app.js");
+  await (await import("../js/app.js")).mount();
   assert.match(el("goalSummary").textContent, /25\.25/);
   assert.match(el("totalBalance").textContent, /100\.00/);
   for (const key of ["totalIncome", "totalExpenses"])

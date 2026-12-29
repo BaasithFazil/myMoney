@@ -1,4 +1,4 @@
-﻿// Copy only the precached public shell. Never publish the workspace or user backups.
+// Copy only the precached public shell. Never publish the workspace or user backups.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createHash } from "node:crypto";
@@ -36,7 +36,7 @@ for (const file of assets) {
 const release = digest.digest("hex").slice(0, 16);
 writeFileSync(
   "dist/sw.js",
-  worker.replace("mymoney-shell-v14-", "mymoney-shell-v14-" + release + "-"),
+  worker.replace("mymoney-shell-v16-", "mymoney-shell-v16-" + release + "-"),
 );
 writeFileSync("dist/.nojekyll", "");
 console.log("Built MyMoney static release " + release + " in dist.");

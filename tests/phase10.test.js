@@ -1,4 +1,4 @@
-﻿import "fake-indexeddb/auto";
+import "fake-indexeddb/auto";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -257,8 +257,14 @@ test("offline release caches only public assets and activates on request", async
 });
 test("app modules have no financial upload or console logging paths; icons match manifest sizes", () => {
   for (const file of readdirSync("js").filter((f) => f.endsWith(".js"))) {
+    const source = read("js/" + file);
+    // The router may request only the allowlisted static HTML template.
+    const checked =
+      file === "views.js"
+        ? source.replace(/fetch\(\s*["']\.\/["']\s*\+\s*file,/, "staticPage(")
+        : source;
     assert.doesNotMatch(
-      read("js/" + file),
+      checked,
       /\b(?:fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|console\.)/,
     );
   }
@@ -387,7 +393,7 @@ test("every destination enforces direct launch authentication and renders with a
     if (file === "settings.html") {
       assert.equal(el("lockMinutes").value, "1");
       assert.equal(el("securityAction").value, "pin");
-      assert.match(el("version").textContent, /10\.0\.1/);
+      assert.match(el("version").textContent, /11\.0\.1/);
     }
     el("lockNow").click();
     assert.equal(el("workspace").hidden, true);
