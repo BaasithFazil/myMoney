@@ -149,6 +149,18 @@ test("revisits preserve month, category panel and transaction filter without dup
   el("nextBudgetMonth").click();
   const label = el("budgetMonthLabel").textContent;
   await visit("transactions.html");
+  const back = document.querySelector(".back-link");
+  assert.equal(back.href, base + "categories.html");
+  const length = window.history.length;
+  back.click();
+  await until(() => !!el("budgetsPanel") && !pending());
+  assert.equal(el("budgetsPanel").hidden, false);
+  assert.equal(el("budgetMonthLabel").textContent, label);
+  assert.equal(window.history.length, length);
+  window.history.forward();
+  await until(
+    () => !!document.querySelector('[data-filter="transfer"]') && !pending(),
+  );
   await document.querySelector('[data-filter="transfer"]').onclick();
   await visit("categories.html");
   assert.equal(el("budgetsPanel").hidden, false);
@@ -223,4 +235,40 @@ test("unlock returns to the current tab and data management uses the same shell"
   await visit("index.html");
   assert.equal(document.querySelector(".bottom-nav"), nav);
   el("lockNow").click();
+});
+test("category and budget labels resolve stored icon names without changing records", async () => {
+  const root = new JSDOM(read("categories.html")).window.document;
+  const shopping = (await db.categories.toArray()).find(
+    (c) => c.name === "Shopping",
+  );
+  await db.budgets.put({
+    id: "sample",
+    category_id: shopping.id,
+    month: 3,
+    year: 2026,
+    amount_minor: 500,
+  });
+  await db.categories.add({
+    id: "custom",
+    type: "expense",
+    name: "Cycling",
+    icon: "🚴‍♀️",
+    archived: true,
+  });
+  const { mount } = await import("../js/categories.js");
+  await mount(root, { memory: { date: new Date(2026, 2, 1) } });
+  assert.ok(
+    [...root.querySelectorAll(".managed-category-icon")].some(
+      (icon) => icon.textContent === "🛍️",
+    ),
+  );
+  assert.equal(
+    root.querySelector(".budget-category-name").textContent,
+    "🛍️ Shopping",
+  );
+  assert.match(
+    root.querySelector(".archived-category span").textContent,
+    /🚴‍♀️ Cycling/,
+  );
+  assert.equal((await db.categories.get(shopping.id)).icon, "shopping-bag");
 });

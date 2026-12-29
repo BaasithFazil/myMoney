@@ -7,6 +7,21 @@ export async function createRouter(options) {
   const { workspace, page, canNavigate } = options;
   const base = new URL("./", location.href);
   const history = window.history;
+  let depth = history.state?.myMoneyDepth ?? 0;
+  function previousPage() {
+    const previous = history.state?.myMoneyPrevious;
+    return routes.has(previous) ? previous : null;
+  }
+  function updateBackLink() {
+    const link = root.querySelector(".back-link");
+    if (!link) return;
+    const previous = previousPage();
+    link.href = new URL(previous || "index.html", base).href;
+    link.setAttribute(
+      "aria-label",
+      previous ? "Back to previous screen" : "Back to home",
+    );
+  }
   const nav = workspace.querySelector(".bottom-nav");
   const links = [...nav.querySelectorAll("a")];
   const controls = [
@@ -57,6 +72,7 @@ export async function createRouter(options) {
     });
   }
   highlight(file);
+  updateBackLink();
   history.scrollRestoration = "manual";
   let screen = await (
     await moduleFor(file)
@@ -91,7 +107,7 @@ export async function createRouter(options) {
       { duration: 220, easing: "cubic-bezier(.2,.75,.25,1)" },
     );
   }
-  async function go(url, pop = false) {
+  async function go(url, pop = false, replace = false) {
     const target = resolve(url);
     if (!target) return;
     if (!canNavigate()) {
@@ -127,8 +143,19 @@ export async function createRouter(options) {
       const memory = tabState(target);
       const next = await module.mount(view.root, { ...options, memory });
       if (request !== sequence || !canNavigate()) return;
-      const direction = Math.sign(index(target) - index(file)) || 1;
-      if (!pop) history.pushState(null, "", url.href);
+      const nextDepth = pop ? (history.state?.myMoneyDepth ?? 0) : depth + 1;
+      const direction =
+        replace || nextDepth < depth
+          ? -1
+          : Math.sign(index(target) - index(file)) || 1;
+      if (replace) history.replaceState(null, "", url.href);
+      else if (!pop)
+        history.pushState(
+          { myMoneyPrevious: file, myMoneyDepth: nextDepth },
+          "",
+          url.href,
+        );
+      depth = replace ? 0 : nextDepth;
       for (const dialog of root.querySelectorAll("dialog[open]"))
         dialog.close();
       view.root.querySelector("header").after(...controls);
@@ -139,6 +166,7 @@ export async function createRouter(options) {
       view.activate();
       root.replaceWith(view.root);
       root = view.root;
+      updateBackLink();
       file = target;
       hash = url.hash;
       screen = next;
@@ -191,7 +219,13 @@ export async function createRouter(options) {
     const url = new URL(link.href);
     if (!resolve(url)) return;
     event.preventDefault();
-    void go(url);
+    if (link.classList.contains("back-link")) {
+      if (workspace.hasAttribute("aria-busy")) return;
+      if (previousPage()) {
+        workspace.setAttribute("aria-busy", "true");
+        history.back();
+      } else void go(url, false, true);
+    } else void go(url);
   });
   window.addEventListener("popstate", () => go(new URL(location.href), true));
   return {

@@ -92,6 +92,9 @@
 }
 
 .managed-category-icon {
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 1;
   width: 42px;
   height: 42px;
   display: grid;
@@ -104,6 +107,12 @@
 .managed-category-details {
   flex: 1;
   min-width: 0;
+}
+
+.managed-category-details strong,
+.archived-category span,
+.budget-category-name {
+  overflow-wrap: anywhere;
 }
 
 .managed-category-details strong {

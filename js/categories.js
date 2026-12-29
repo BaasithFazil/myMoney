@@ -1,6 +1,23 @@
 import { formatMoney } from "./privacy.js";
 import { initializeDatabase } from "./db.js";
 
+// Older databases store icon names in the same field as custom emoji.
+const categoryIcons = new Map([
+  ["utensils", "🍽️"],
+  ["car", "🚗"],
+  ["shopping-bag", "🛍️"],
+  ["receipt", "🧾"],
+  ["wallet", "💼"],
+  ["plus-circle", "➕"],
+]);
+const graphemes = Intl.Segmenter && new Intl.Segmenter();
+function displayIcon(value) {
+  const icon = value?.trim() || "";
+  if (categoryIcons.has(icon)) return categoryIcons.get(icon);
+  if (!icon || /^[a-z][a-z -]+$/i.test(icon)) return "📁";
+  return graphemes ? graphemes.segment(icon).containing(0).segment : icon;
+}
+
 export async function mount(root = document, { memory = {} } = {}) {
   const db = await initializeDatabase(root);
   const $ = (id) => root.querySelector("#" + id);
@@ -76,7 +93,8 @@ export async function mount(root = document, { memory = {} } = {}) {
       $("categoryDialogTitle").textContent = "Edit category";
       $("categoryName").value = category.name;
       $("categoryType").value = category.type;
-      $("categoryIcon").value = category.icon || "";
+      $("categoryIcon").value =
+        categoryIcons.get(category.icon) || category.icon || "";
       $("categoryColor").value = category.color || "#28a879";
 
       // Preserve the category type for existing transaction history.
@@ -101,7 +119,8 @@ export async function mount(root = document, { memory = {} } = {}) {
     const icon = document.createElement("div");
     icon.className = "managed-category-icon";
     icon.style.backgroundColor = `${category.color || "#28a879"}20`;
-    icon.textContent = category.icon || "📁";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = displayIcon(category.icon);
 
     const details = document.createElement("div");
     details.className = "managed-category-details";
@@ -178,7 +197,7 @@ export async function mount(root = document, { memory = {} } = {}) {
       row.className = "archived-category";
 
       const name = document.createElement("span");
-      name.textContent = `${category.icon || "📁"} ${category.name}`;
+      name.textContent = `${displayIcon(category.icon)} ${category.name}`;
 
       const restoreButton = document.createElement("button");
       restoreButton.type = "button";
@@ -419,7 +438,7 @@ export async function mount(root = document, { memory = {} } = {}) {
 
       const name = document.createElement("span");
       name.className = "budget-category-name";
-      name.textContent = `${budget.category.icon || "📁"} ${budget.category.name}`;
+      name.textContent = `${displayIcon(budget.category.icon)} ${budget.category.name}`;
 
       const statusLabel = document.createElement("span");
       statusLabel.className = `budget-status ${status.className}`;

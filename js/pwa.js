@@ -1,4 +1,4 @@
-export const version = "11.0.2";
+export const version = "11.0.4";
 export async function storageStatus() {
   try {
     if (!navigator.storage?.persisted) return "Status unavailable";
