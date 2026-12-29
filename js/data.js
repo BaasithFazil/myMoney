@@ -1,5 +1,6 @@
 import { formatMoney, privateMode } from "./privacy.js";
 import { initializeDatabase } from "./db.js";
+import { clearDeviceSettings } from "./security.js";
 import {
   recovery,
   makeBackup,
@@ -18,7 +19,10 @@ import {
 } from "./history-files.js";
 import { workbook, readWorkbook, csv, readCSV } from "./spreadsheets.js";
 
-export async function mount(root = document) {
+export async function mount(
+  root = document,
+  { onReset = () => location.replace("./index.html") } = {},
+) {
   const db = await initializeDatabase(root);
   const $ = (id) => root.querySelector("#" + id);
   const formatDate = (s) => new Date(s).toLocaleString("en-LK");
@@ -84,6 +88,54 @@ export async function mount(root = document) {
     status("Download requested. Check your saved files.");
   }
   let busy = false;
+  const reset = $("resetDialog");
+  const cancel = $("cancelReset");
+  const confirmReset = $("confirmReset");
+  let finalStep = false;
+  $("deleteAll").onclick = () => {
+    if (busy) return;
+    finalStep = false;
+    $("resetTitle").textContent = "Delete all MyMoney data?";
+    $("resetText").textContent =
+      "This removes all accounts, transactions, transfers, schedules, budgets, categories, savings goals and contributions, including archived records. Close other MyMoney windows first.";
+    $("resetError").textContent = "";
+    confirmReset.textContent = "Continue";
+    reset.showModal();
+  };
+  cancel.onclick = () => reset.close();
+  reset.oncancel = (event) => {
+    if (busy) event.preventDefault();
+  };
+  confirmReset.onclick = async (event) => {
+    if (!reset.open || busy || event?.detail > 1) return;
+    if (!finalStep) {
+      finalStep = true;
+      $("resetTitle").textContent = "Permanently delete everything?";
+      $("resetText").textContent =
+        "This cannot be undone. Local safety backups, your PIN, passkey link and preferences will also be erased. MyMoney will restart at PIN setup. Downloaded files and credentials in your password manager stay untouched.";
+      confirmReset.textContent = "Yes, delete all data";
+      cancel.focus();
+      return;
+    }
+    busy = true;
+    cancel.disabled = confirmReset.disabled = true;
+    confirmReset.textContent = "Deleting…";
+    try {
+      // Clear the ledger atomically. Keep the lock until local copies are gone.
+      await db.transaction("rw", db.tables, async () => {
+        for (const store of db.tables) await store.clear();
+      });
+      await recovery.copies.clear();
+      await clearDeviceSettings();
+      reset.close();
+      onReset();
+    } catch {
+      $("resetError").textContent =
+        "Reset did not finish. Some data may already be deleted. Close other MyMoney windows and try again.";
+      confirmReset.textContent = "Retry deletion";
+      cancel.disabled = confirmReset.disabled = busy = false;
+    }
+  };
   function task(handler) {
     return async () => {
       if (busy) return;

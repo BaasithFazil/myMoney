@@ -114,3 +114,37 @@
 .data [hidden] {
   display: none;
 }
+.data .reset-area {
+  border: 1px solid #d95b6759;
+  background: linear-gradient(135deg, #fffafaeb, #ffe9e9cd);
+}
+.reset-area h2,
+#resetTitle,
+#resetError {
+  color: #a51d32;
+}
+#resetText {
+  line-height: 1.55;
+}
+#resetDialog button {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 14px;
+  font-weight: 650;
+  margin-top: 8px;
+}
+#cancelReset {
+  color: var(--text);
+  background: #ffffffba;
+  border: 1px solid var(--border);
+}
+.data #deleteAll,
+#resetDialog #confirmReset {
+  color: white;
+  background: #bc2039;
+  border: 1px solid #a71930;
+  box-shadow: 0 4px 12px #a7193021;
+}
+#resetDialog button:disabled {
+  opacity: 0.65;
+}

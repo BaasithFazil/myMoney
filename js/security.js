@@ -178,6 +178,12 @@ export async function touchTab(token, state, activity) {
 export function revokeTab(token) {
   return device.navigation.delete(token);
 }
+
+export function clearDeviceSettings() {
+  return device.transaction("rw", device.tables, async () => {
+    for (const store of device.tables) await store.clear();
+  });
+}
 export async function consumeNavigation(s, destination, token) {
   if (!token || !s.verifier) return false;
   return device.transaction("rw", table, device.navigation, async () => {

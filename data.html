@@ -119,6 +119,21 @@
           Files are processed on this device. Review the preview before
           confirming.
         </p>
+        <section class="schedule-row reset-area">
+          <h2>Start fresh</h2>
+          <p>
+            Permanently erase MyMoney data from this browser. Download a JSON
+            backup first if you want to keep your records.
+          </p>
+          <button
+            type="button"
+            id="deleteAll"
+            class="destructive"
+            aria-haspopup="dialog"
+          >
+            Delete all data
+          </button>
+        </section>
       </main>
       <nav class="bottom-nav" aria-label="Main navigation">
         <a href="index.html"
@@ -147,6 +162,20 @@
           >Analytics</a
         >
       </nav>
+      <dialog
+        class="transaction-dialog"
+        id="resetDialog"
+        aria-labelledby="resetTitle"
+        aria-describedby="resetText"
+      >
+        <h2 id="resetTitle">Delete all MyMoney data?</h2>
+        <p id="resetText"></p>
+        <p id="resetError" role="alert"></p>
+        <button type="button" id="cancelReset" autofocus>Cancel</button>
+        <button type="button" id="confirmReset" class="destructive">
+          Continue
+        </button>
+      </dialog>
       <dialog class="transaction-dialog" id="preview" aria-labelledby="title">
         <div class="dialog-header">
           <h2 id="title"></h2>

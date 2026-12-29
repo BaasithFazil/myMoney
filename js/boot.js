@@ -161,6 +161,10 @@ async function unlock() {
       canNavigate: () => unlocked,
       state,
       registration,
+      onReset: () => {
+        channel?.postMessage("reset");
+        restart();
+      },
       changed: () => {
         channel?.postMessage("changed");
         location.reload();
@@ -269,8 +273,17 @@ $("privacyToggle").onclick = async () => {
     failure();
   }
 };
+function restart() {
+  unlocked = false;
+  workspace.hidden = true;
+  workspace.inert = true;
+  router?.suspend();
+  clearSession();
+  location.replace("./index.html");
+}
 if (channel)
   channel.onmessage = ({ data }) => {
+    if (data === "reset") return restart();
     if (data === "changed") location.reload();
     else if (data === "lock" && state?.enabled && unlocked) lock();
   };

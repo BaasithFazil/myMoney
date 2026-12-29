@@ -26,3 +26,7 @@ JSON format version 1 represents MyMoneyDB schema version 2. The tables object c
 - Preserve nullable references, including transactions.recurring_id. Verify row counts and references before switching databases. Device-local download timestamps and recovery copies are excluded from portable data.
 
 Use npm ci and npm test with Node 22.13+ on the Node 22 line. The PWA uses the vendored Dexie and fflate modules offline.
+
+## Start fresh
+
+Close other MyMoney windows and download a JSON backup first if you want to keep a copy. In Manage Data, select **Delete all data**, then **Continue** and **Yes, delete all data**. This permanently clears financial records, local backup copies, preferences, PIN and passkey links for this browser and site. The app restarts at PIN setup. Downloaded files and passkeys in the device password manager remain.

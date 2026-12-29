@@ -339,7 +339,7 @@ test("failed undo preserves its source safety backup", async () => {
   }
   assert.deepEqual((await recovery.copies.get("safety")).backup, backup);
 });
-test("data page previews and cancels without writes, then confirms CSV once", async () => {
+async function dataPage(onReset) {
   const { window } = new JSDOM(readFileSync("data.html", "utf8"), {
     url: "https://localhost/data.html",
   });
@@ -352,8 +352,67 @@ test("data page previews and cancels without writes, then confirms CSV once", as
     this.open = false;
     this.onclose?.();
   };
-  await (await import("../js/data.js")).mount();
-  const el = (id) => document.getElementById(id);
+  await (await import("../js/data.js")).mount(document, { onReset });
+  return (id) => document.getElementById(id);
+}
+test("reset requires both confirmations, clears local stores and restores defaults", async () => {
+  const { readSecurity, configure, grantNavigation, consumeNavigation } =
+    await import("../js/security.js");
+  const state = (await configure(await readSecurity(), "pin", "123456")).state;
+  const token = await grantNavigation(state, null);
+  await recovery.copies.bulkPut([
+    { key: "safety", backup: makeBackup(await snapshot(db)) },
+    { key: "last" },
+  ]);
+  let restarted = 0;
+  const el = await dataPage(() => restarted++);
+  const original = await snapshot(db);
+  el("deleteAll").click();
+  el("cancelReset").click();
+  el("deleteAll").click();
+  el("confirmReset").click();
+  await el("confirmReset").onclick({ detail: 2 });
+  el("cancelReset").click();
+  assert.deepEqual(await snapshot(db), original);
+  assert.equal(await recovery.copies.count(), 2);
+  assert.equal(restarted, 0);
+  el("deleteAll").click();
+  el("confirmReset").click();
+  assert.equal(document.activeElement, el("cancelReset"));
+  await el("confirmReset").onclick();
+  assert.equal(restarted, 1, el("resetError").textContent);
+  for (const table of db.tables) assert.equal(await table.count(), 0);
+  assert.equal(await recovery.copies.count(), 0);
+  assert.equal((await readSecurity()).verifier, undefined);
+  assert.equal(await consumeNavigation(state, null, token), false);
+  await initializeDatabase(null);
+  assert.equal(await db.categories.count(), 6);
+  assert.equal(await db.accounts.count(), 0);
+});
+test("failed reset rolls back the ledger and keeps local backups", async () => {
+  let restarted = false;
+  const el = await dataPage(() => (restarted = true));
+  const original = await snapshot(db);
+  await recovery.copies.put({ key: "safety", backup: makeBackup(original) });
+  const table = db.tables.at(-1);
+  const clear = table.clear;
+  table.clear = async () => {
+    throw Error("interrupted");
+  };
+  try {
+    el("deleteAll").click();
+    el("confirmReset").click();
+    await el("confirmReset").onclick();
+  } finally {
+    table.clear = clear;
+  }
+  assert.equal(restarted, false);
+  assert.match(el("resetError").textContent, /did not finish/);
+  assert.deepEqual(await snapshot(db), original);
+  assert.equal(await recovery.copies.count(), 1);
+});
+test("data page previews and cancels without writes, then confirms CSV once", async () => {
+  const el = await dataPage();
   const file = new Blob([
     "date,type,account,category,amount,note\n2026-06-01,expense,Cash,Food,5,Test",
   ]);
