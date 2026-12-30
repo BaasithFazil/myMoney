@@ -1,4 +1,4 @@
-# MyMoney 11.1.0
+# MyMoney 11.1.1
 
 ## Before updating
 

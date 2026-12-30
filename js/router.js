@@ -53,7 +53,9 @@ export async function createRouter(options) {
     )
       return;
     const name = url.pathname.slice(base.pathname.length) || "index.html";
-    return routes.has(name) ? name : undefined;
+    // Netlify rewrites document links to extensionless paths.
+    const file = name.endsWith(".html") ? name : name + ".html";
+    return routes.has(file) ? file : undefined;
   }
   const index = (name) =>
     links.findIndex((link) => resolve(new URL(link.href)) === name);
@@ -99,12 +101,12 @@ export async function createRouter(options) {
     root.querySelector("main").animate?.(
       [
         {
-          opacity: 0.55,
-          transform: "translate3d(" + direction * 20 + "px,0,0)",
+          opacity: 0.4,
+          transform: "translate3d(" + direction * 24 + "px,0,0)",
         },
         { opacity: 1, transform: "translate3d(0,0,0)" },
       ],
-      { duration: 220, easing: "cubic-bezier(.2,.75,.25,1)" },
+      { duration: 280, easing: "cubic-bezier(.22,.72,.26,1)" },
     );
   }
   async function go(url, pop = false, replace = false) {
@@ -148,12 +150,14 @@ export async function createRouter(options) {
         replace || nextDepth < depth
           ? -1
           : Math.sign(index(target) - index(file)) || 1;
-      if (replace) history.replaceState(null, "", url.href);
+      // Keep history reloadable from the service worker's cached HTML files.
+      const destination = new URL(target + url.hash, base).href;
+      if (replace) history.replaceState(null, "", destination);
       else if (!pop)
         history.pushState(
           { myMoneyPrevious: file, myMoneyDepth: nextDepth },
           "",
-          url.href,
+          destination,
         );
       depth = replace ? 0 : nextDepth;
       for (const dialog of root.querySelectorAll("dialog[open]"))
@@ -191,7 +195,7 @@ export async function createRouter(options) {
     }
   }
   // Use the time between touch-down and click to prepare only public assets.
-  nav.addEventListener(
+  workspace.addEventListener(
     "pointerdown",
     (event) => {
       if (!canNavigate()) return;

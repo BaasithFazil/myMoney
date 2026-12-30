@@ -1,4 +1,4 @@
-const CACHE_NAME = "mymoney-shell-v22-" + self.registration.scope;
+const CACHE_NAME = "mymoney-shell-v23-" + self.registration.scope;
 
 const APP_FILES = [
   "./",

@@ -126,7 +126,21 @@ test("one authenticated shell across tabs, scoped styles, fresh balances and scr
     "not all",
   );
   assert.equal(sessionStorage.getItem("mymoney-tab"), auth);
-  assert.deepEqual(animations, [220, 220]);
+  assert.deepEqual(animations, [280, 280]);
+});
+test("Netlify pretty links stay inside the animated shell", async () => {
+  const accounts = link("accounts.html");
+  const home = link("index.html");
+  accounts.href = "/finance/accounts";
+  home.href = "/finance/";
+  const count = animations.length;
+  await visit("accounts.html", accounts);
+  assert.equal(accounts.getAttribute("aria-current"), "page");
+  await visit("index.html", home);
+  assert.equal(home.getAttribute("aria-current"), "page");
+  assert.equal(animations.length, count + 2);
+  accounts.setAttribute("href", "accounts.html");
+  home.setAttribute("href", "index.html");
 });
 test("rapid switches discard late screens and fetch failures preserve current data", async () => {
   const release = delay("analytics.html");
