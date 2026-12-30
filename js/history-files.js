@@ -17,6 +17,8 @@ export const columns = [
   "created_at",
   "updated_at",
   "amount_minor",
+  "loan_id",
+  "borrower",
 ];
 export function historySheet(data) {
   const names = (rows) => new Map(rows.map((r) => [r.id, r.name]));
@@ -39,6 +41,7 @@ export function historySheet(data) {
         const decimal = s.slice(0, -2) + "." + s.slice(-2);
         const values = {
           ...r,
+          type: r.type === "loan" && r.account_id === null ? "prior_loan" : r.type,
           account: accounts.get(r.account_id),
           category: categories.get(r.category_id),
           to_account: accounts.get(r.to_account_id),
@@ -100,6 +103,8 @@ const fingerprint = (r) =>
     r.amount_minor,
     r.note || "",
     r.recurring_id || "",
+    r.loan_id || "",
+    r.borrower || "",
   ]);
 export function importPlan(before, matrix) {
   if (matrix.length < 2)
@@ -126,14 +131,18 @@ export function importPlan(before, matrix) {
       const r = Object.fromEntries(
         columns.map((k) => [k, values[headers.indexOf(k)] ?? ""]),
       );
-      const type = r.type.trim().toLowerCase();
-      if (!["income", "expense", "transfer"].includes(type))
-        throw Error("Use income, expense or transfer.");
+      const kind = r.type.trim().toLowerCase();
+      const priorLoan = kind === "prior_loan";
+      const type = priorLoan ? "loan" : kind;
+      if (priorLoan && (r.account_id || r.account))
+        throw Error("A prior loan cannot deduct from an account.");
+      if (!["income", "expense", "transfer", "loan", "repayment"].includes(type))
+        throw Error("Use income, expense, transfer, loan or repayment.");
       const transfer = type === "transfer";
       const table = transfer ? "transfers" : "transactions";
       const date = r.date.trim();
       checkDate(date);
-      const account = reference(
+      const account = priorLoan ? null : reference(
         before.accounts,
         r.account_id,
         r.account,
@@ -165,6 +174,11 @@ export function importPlan(before, matrix) {
           from_account_id: account.id,
           to_account_id: other.id,
         });
+      } else if (type === "loan" || type === "repayment") {
+        if (r.category || r.category_id || r.to_account || r.to_account_id || r.recurring_id)
+          throw Error("Unexpected fields for a loan or repayment.");
+        Object.assign(record, { type, account_id: account?.id ?? null, borrower: r.borrower });
+        if (r.loan_id) record.loan_id = r.loan_id;
       } else {
         if (r.to_account || r.to_account_id)
           throw Error("Only transfers can have a destination.");
@@ -189,7 +203,7 @@ export function importPlan(before, matrix) {
       // Explicit distinct IDs preserve legitimate repeated purchases. Without IDs compare business fields.
       const duplicate = prior || (!r.id && seen.has(fp));
       if (!duplicate) {
-        if (account.archived || other.archived)
+        if (account?.archived || other?.archived)
           throw Error("Archived reference. Restore it first.");
         if (
           record.recurring_id &&

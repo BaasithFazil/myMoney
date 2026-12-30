@@ -219,7 +219,7 @@
 
 .type-selector {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px;
   margin-bottom: 18px;
 }
@@ -388,3 +388,5 @@
     font-size: 19px;
   }
 }
+
+#transactionCategory[hidden], #borrowerFields[hidden] { display: none; }

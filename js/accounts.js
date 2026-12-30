@@ -1,6 +1,7 @@
 import { formatMoney } from "./privacy.js";
 import {
   calculateAccountBalance,
+  deleteAccount,
   getAccountNetBalance,
   reservedMinor,
   updateAccountDetails,
@@ -47,10 +48,12 @@ export async function mount(root = document) {
     const isCreditCard = type === "credit_card";
 
     $("balanceLabel").textContent = isCreditCard
-      ? "Outstanding balance owed (LKR)"
+      ? "Opening debt (LKR)"
       : "Opening balance (LKR)";
 
-    $("balanceHint").textContent = isCreditCard
+    $("balanceHint").textContent = $("accountId").value
+      ? "Correct the starting amount only. This recalculates the current balance and keeps all transactions."
+      : isCreditCard
       ? "Enter how much you currently owe on this card. Leave zero if you owe nothing."
       : "Enter the amount currently available in this account.";
   }
@@ -59,7 +62,6 @@ export async function mount(root = document) {
     form.reset();
 
     $("accountId").value = "";
-    $("openingBalance").disabled = false;
     $("dialogTitle").textContent = "Add account";
     $("formError").textContent = "";
 
@@ -76,7 +78,7 @@ export async function mount(root = document) {
     $("accountName").value = account.name;
     $("accountType").value = account.type;
 
-    $("openingBalance").disabled = true;
+    $("openingBalance").value = ((account.opening_balance_minor || 0) / 100).toFixed(2);
 
     $("accountColor").value = account.color || "#16a36a";
 
@@ -147,7 +149,20 @@ export async function mount(root = document) {
       menu.hidden = !menu.hidden;
     });
 
-    menu.append(editButton, archiveButton);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Delete account";
+    remove.addEventListener("click", async () => {
+      menu.hidden = true;
+      if (!confirm(`Permanently delete ${account.name} and its opening balance? Only accounts without linked records can be deleted.`)) return;
+      try {
+        await deleteAccount(db, account.id);
+        await renderAccounts();
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+    menu.append(editButton, archiveButton, remove);
     actions.append(menuButton, menu);
     top.append(icon, actions);
 
@@ -253,7 +268,9 @@ export async function mount(root = document) {
       const now = new Date().toISOString();
 
       if (id) {
-        await updateAccountDetails(db, id, { name, type, color });
+        await updateAccountDetails(db, id, {
+          name, type, color, opening_balance_minor: amount,
+        });
       } else {
         await db.accounts.add({
           id: crypto.randomUUID(),

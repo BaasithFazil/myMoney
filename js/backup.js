@@ -1,5 +1,6 @@
 ﻿import Dexie from "./vendor/dexie.mjs";
 import {
+  repaymentTotals,
   checkAmount,
   checkDate,
   calculateAccountBalance,
@@ -119,6 +120,7 @@ export function validate(tables) {
     app?.schemaVersion === 2 && app.currency === "LKR",
     "Missing or incompatible application settings.",
   );
+  const paid = repaymentTotals(tables.transactions);
   const budgets = new Set();
   const allocated = new Map();
   for (const t of names)
@@ -140,7 +142,22 @@ export function validate(tables) {
             requireValue(typeof r[field] === "string", "Invalid " + field);
         }
         requireValue(!("route" in r), "Unexpected display-only route");
+        const lending = t === "transactions" && ["loan", "repayment"].includes(r.type);
+        if (lending) {
+          requireValue(typeof r.borrower === "string" && r.borrower.trim() &&
+            r.category_id == null && r.recurring_id == null, "Invalid loan details");
+        }
+        requireValue((t === "transactions" && r.type === "repayment") === (r.loan_id != null),
+          "Invalid repayment link");
+        if (r.loan_id != null) {
+          const loan = by.transactions.get(r.loan_id);
+          requireValue(loan?.type === "loan" && r.borrower === loan.borrower &&
+            (loan.account_id === null || r.account_id === loan.account_id) && r.date >= loan.date &&
+            paid.get(loan.id) <= loan.amount_minor, "Invalid or excessive repayment");
+        }
         for (const [field, parent] of Object.entries(relations[t])) {
+          if (lending && field === "category_id") continue;
+          if (lending && r.type === "loan" && field === "account_id" && r.account_id === null) continue;
           if (field === "recurring_id" && r[field] == null) continue;
           requireValue(by[parent].has(r[field]), "Unknown " + field);
         }
@@ -174,7 +191,7 @@ export function validate(tables) {
         )
           checkAmount(r.amount_minor);
         if (["transactions", "transfers"].includes(t)) checkDate(r.date);
-        if (["transactions", "recurring", "categories"].includes(t)) {
+        if (!lending && ["transactions", "recurring", "categories"].includes(t)) {
           requireValue(["income", "expense"].includes(r.type), "Invalid type");
           if (t !== "categories")
             requireValue(

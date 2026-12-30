@@ -1,5 +1,5 @@
 import { formatMoney } from "./privacy.js";
-import { historyRows, deleteTransfer } from "./ledger.js";
+import { historyRows, deleteTransfer, deleteTransaction, recordRepayment, repaymentTotals, saveLoan } from "./ledger.js";
 import { scheduleView } from "./schedules.js";
 import { initializeDatabase } from "./db.js";
 
@@ -31,8 +31,28 @@ export async function mount(root = document, { memory = {} } = {}) {
     return localDate.toISOString().slice(0, 10);
   }
 
+  function updateFunding() {
+    const lending = selectedType === "loan";
+    const deduct = $("deductLoan").value;
+    const needsAccount = !lending || deduct === "yes";
+    $("loanFunding").hidden = !lending;
+    $("deductLoan").required = lending;
+    $("priorLoanHint").hidden = !lending || deduct !== "no";
+    $("transactionAccount").required = needsAccount;
+    $("transactionAccount").hidden = !needsAccount;
+    root.querySelector('label[for="transactionAccount"]').hidden = !needsAccount;
+  }
+  $("deductLoan").onchange = updateFunding;
+
   function setTransactionType(type) {
     selectedType = type;
+    updateFunding();
+    const lending = type === "loan";
+    $("borrowerFields").hidden = !lending;
+    $("borrower").required = lending;
+    $("transactionCategory").hidden = lending;
+    $("transactionCategory").required = !lending;
+    root.querySelector('label[for="transactionCategory"]').hidden = lending;
 
     root.querySelectorAll(".type-button").forEach((button) => {
       button.classList.toggle("active", button.dataset.type === type);
@@ -109,7 +129,29 @@ export async function mount(root = document, { memory = {} } = {}) {
     dialog.showModal();
   }
 
-  function createTransactionItem(transaction, category, account) {
+  const repaymentDialog = $("repaymentDialog");
+  $("closeRepayment").onclick = () => repaymentDialog.close();
+  $("repaymentForm").onsubmit = async (event) => {
+    event.preventDefault();
+    const save = event.currentTarget.querySelector(".save-button");
+    if (save.disabled) return;
+    save.disabled = true;
+    try {
+      await recordRepayment(db, repaymentDialog.dataset.loan,
+        toMinorUnits($("repaymentAmount").value), $("repaymentDate").value,
+        $("receivingAccount").value);
+      repaymentDialog.close();
+      await renderTransactions();
+      notify("Repayment recorded.");
+    } catch (error) {
+      $("repaymentError").textContent = error.message;
+    } finally {
+      save.disabled = false;
+    }
+  };
+
+  function createTransactionItem(transaction, category, account, repaid) {
+    const priorLoan = transaction.type === "loan" && transaction.account_id === null;
     const item = document.createElement("article");
     item.className = "transaction-item";
 
@@ -128,7 +170,7 @@ export async function mount(root = document, { memory = {} } = {}) {
 
     const subtitle = document.createElement("small");
     subtitle.textContent =
-      `${account?.name || "Unknown account"} · ${transaction.date}` +
+      `${priorLoan ? "No deduction" : account?.name || "Unknown account"} · ${transaction.date}` +
       (transaction.note ? ` · ${transaction.note}` : "");
 
     if (transaction.route)
@@ -137,20 +179,33 @@ export async function mount(root = document, { memory = {} } = {}) {
         .join(" · ");
     if (transaction.recurring_id)
       subtitle.textContent = "Scheduled entry · " + subtitle.textContent;
+    if (transaction.type === "loan") {
+      title.textContent = "Lent to " + transaction.borrower;
+      icon.textContent = "\u2197";
+      icon.className = "transaction-icon expense";
+      const due = transaction.amount_minor - repaid;
+      subtitle.textContent += due ? " / Owed " + formatMoney(due) : " / Paid in full";
+    }
+    if (transaction.loan_id) {
+      title.textContent = "Repaid by " + transaction.borrower;
+      icon.textContent = "\u21a9";
+      icon.className = "transaction-icon income";
+    }
+    if (repaid) subtitle.textContent += " / Repaid " + formatMoney(repaid);
     details.append(title, subtitle);
 
     const right = document.createElement("div");
     right.className = "transaction-right";
 
     const amount = document.createElement("div");
-    amount.className = `transaction-amount ${transaction.type}`;
+    amount.className = `transaction-amount ${transaction.loan_id ? "income" : transaction.type}`;
 
     const sign = transaction.route
       ? "⇄"
-      : transaction.type === "income"
+      : transaction.loan_id || transaction.type === "income"
         ? "+"
         : "-";
-    amount.textContent = `${sign} ${formatMoney(transaction.amount_minor)}`;
+    amount.textContent = `${priorLoan ? "" : sign} ${formatMoney(transaction.amount_minor)}`;
 
     const deleteButton = document.createElement("button");
     deleteButton.className = "delete-transaction";
@@ -167,7 +222,7 @@ export async function mount(root = document, { memory = {} } = {}) {
 
       try {
         if (transaction.route) await deleteTransfer(db, transaction.id);
-        else await db.transactions.delete(transaction.id);
+        else await deleteTransaction(db, transaction.id);
         notify("Entry deleted.");
       } catch (e) {
         notify(e.message);
@@ -184,6 +239,29 @@ export async function mount(root = document, { memory = {} } = {}) {
       edit.onclick = () => openTransfer(transaction);
       right.append(edit);
     }
+    const remaining = transaction.amount_minor - repaid;
+    if (transaction.type === "loan" && remaining > 0 && transaction.date <= getToday()) {
+      const repayment = document.createElement("button");
+      repayment.type = "button";
+      repayment.className = "edit-transfer";
+      repayment.textContent = "Repay";
+      repayment.onclick = () => {
+        repaymentDialog.dataset.loan = transaction.id;
+        $("receivingFields").hidden = !priorLoan;
+        $("receivingAccount").required = priorLoan;
+        $("receivingAccount").value = "";
+        $("repaymentHint").textContent = title.textContent + " / " + transaction.date +
+          ". Record up to " + formatMoney(remaining) +
+          (priorLoan ? "." : " to " + account.name + ".");
+        $("repaymentAmount").max = $("repaymentAmount").value = (remaining / 100).toFixed(2);
+        $("repaymentDate").min = transaction.date;
+        $("repaymentDate").max = getToday();
+        $("repaymentDate").value = getToday();
+        $("repaymentError").textContent = "";
+        repaymentDialog.showModal();
+      };
+      right.append(repayment);
+    }
     right.append(deleteButton);
     item.append(icon, details, right);
 
@@ -192,6 +270,11 @@ export async function mount(root = document, { memory = {} } = {}) {
 
   async function renderTransactions() {
     const accounts = await db.accounts.toArray();
+    const active = accounts.filter(a => !a.archived);
+    $("receivingAccount").replaceChildren(
+      new Option(active.length ? "Choose an account" : "Create an account first", ""),
+      ...active.map(a => new Option(a.name, a.id)),
+    );
     const transactions = historyRows(
       await db.transactions.toArray(),
       await db.transfers.toArray(),
@@ -230,17 +313,25 @@ export async function mount(root = document, { memory = {} } = {}) {
     const filtered =
       currentFilter === "all"
         ? transactions
-        : transactions.filter((item) => item.type === currentFilter);
+        : currentFilter === "loans"
+          ? transactions.filter(item => ["loan", "repayment"].includes(item.type))
+          : transactions.filter((item) => item.type === currentFilter);
 
     const list = $("transactionsList");
     list.replaceChildren();
 
+    const repayments = repaymentTotals(transactions);
+    const outstanding = transactions.reduce((sum, row) => row.type === "loan"
+      ? sum + row.amount_minor - (repayments.get(row.id) || 0) : sum, 0);
+    $("outstandingLoans").hidden = currentFilter !== "loans";
+    $("outstandingLoans").textContent = "Still owed to you: " + formatMoney(outstanding);
     filtered.forEach((transaction) => {
       list.appendChild(
         createTransactionItem(
           transaction,
           categoryMap.get(transaction.category_id),
           accountMap.get(transaction.account_id),
+          repayments.get(transaction.id) || 0,
         ),
       );
     });
@@ -282,11 +373,18 @@ export async function mount(root = document, { memory = {} } = {}) {
       const date = $("transactionDate").value;
       const note = $("transactionNote").value.trim();
 
-      if (!accountId) {
+      const lending = selectedType === "loan";
+      const priorLoan = lending && $("deductLoan").value === "no";
+      if (lending && !$("deductLoan").value)
+        throw Error("Choose whether to deduct this loan.");
+      if (!priorLoan && !accountId) {
         throw new Error("Please create an account first.");
       }
 
-      if (!categoryId) {
+      const type = selectedType;
+      const borrower = $("borrower").value.trim();
+      if (lending && !borrower) throw Error("Enter the borrower's name.");
+      if (!lending && !categoryId) {
         throw new Error("Please select a category.");
       }
 
@@ -294,31 +392,33 @@ export async function mount(root = document, { memory = {} } = {}) {
         throw new Error("Please select a transaction date.");
       }
 
-      const account = await db.accounts.get(accountId);
-      const category = await db.categories.get(categoryId);
+      const account = priorLoan ? null : await db.accounts.get(accountId);
+      const category = lending ? null : await db.categories.get(categoryId);
 
-      if (!account || account.archived) {
+      if (!priorLoan && (!account || account.archived)) {
         throw new Error("This account is no longer available.");
       }
 
-      if (!category || category.archived || category.type !== selectedType) {
+      if (!lending && (!category || category.archived || category.type !== type)) {
         throw new Error("Please select a valid category.");
       }
 
       const timestamp = new Date().toISOString();
 
-      await db.transactions.add({
+      const entry = {
         id: crypto.randomUUID(),
-        account_id: accountId,
-        category_id: categoryId,
-        type: selectedType,
+        account_id: priorLoan ? null : accountId,
+        ...(lending ? { borrower } : { category_id: categoryId }),
+        type,
         amount_minor: amount,
         date,
         note,
         recurring_id: null,
         created_at: timestamp,
         updated_at: timestamp,
-      });
+      };
+      if (lending) await saveLoan(db, entry);
+      else await db.transactions.add(entry);
 
       dialog.close();
       await renderTransactions();

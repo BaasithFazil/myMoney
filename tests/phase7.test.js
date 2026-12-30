@@ -185,6 +185,62 @@ test("startup income, both forms, history and dashboard", async () => {
   page("accounts");
   await (await import("../js/accounts.js")).mount();
   assert.match(el("accountsTotal").textContent, /20\.66/);
+  async function waitFor(check) {
+    for (let i = 0; i < 100 && !check(); i++)
+      await new Promise(resolve => setTimeout(resolve, 10));
+    assert.ok(check());
+  }
+  document.querySelector('[aria-label="Actions for Cash"]').click();
+  document.querySelector(".account-actions-menu:not([hidden]) button").click();
+  await waitFor(() => el("accountDialog").open);
+  assert.equal(el("openingBalance").value, "50.00");
+  assert.equal(el("openingBalance").disabled, false);
+  el("openingBalance").value = "60.25";
+  el("accountForm").requestSubmit();
+  await waitFor(() => el("accountsTotal").textContent.includes("30.91"));
+
+  page("transactions");
+  await (await import("../js/transactions.js")).mount();
+  el("addTransactionTop").click();
+  await waitFor(() => el("transactionDialog").open);
+  document.querySelector('[data-type="loan"]').click();
+  el("borrower").value = "Sam";
+  assert.equal(el("deductLoan").validity.valueMissing, true);
+  el("deductLoan").value = "yes";
+  el("deductLoan").onchange();
+  el("transactionAmount").value = "20000";
+  el("transactionAccount").value = "a";
+  el("transactionForm").requestSubmit();
+  await waitFor(() => el("transactionError").textContent.includes("Insufficient"));
+  assert.equal(el("transactionDialog").open, true);
+  assert.equal(await db.transactions.where("type").equals("loan").count(), 0);
+  el("transactionAmount").value = "10";
+  el("transactionForm").requestSubmit();
+  await waitFor(() => el("transactionsList").textContent.includes("Lent to Sam"));
+  await document.querySelector('[data-filter="loans"]').onclick();
+  document.querySelector(".transaction-item .edit-transfer").click();
+  el("repaymentAmount").value = "3.25";
+  el("repaymentForm").requestSubmit();
+  await waitFor(() => el("outstandingLoans").textContent.includes("6.75"));
+  assert.match(el("transactionsList").textContent, /Repaid by Sam/);
+  el("addTransactionTop").click();
+  await waitFor(() => el("transactionDialog").open);
+  document.querySelector('[data-type="loan"]').click();
+  el("deductLoan").value = "no";
+  el("deductLoan").onchange();
+  assert.equal(el("transactionAccount").hidden, true);
+  el("borrower").value = "Alex";
+  el("transactionAmount").value = "20000";
+  el("transactionForm").requestSubmit();
+  await waitFor(() => el("transactionsList").textContent.includes("No deduction"));
+  const prior = [...document.querySelectorAll(".transaction-item")]
+    .find(item => item.textContent.includes("Alex"));
+  prior.querySelector(".edit-transfer").click();
+  assert.equal(el("receivingAccount").validity.valueMissing, true);
+  el("receivingAccount").value = "a";
+  el("repaymentAmount").value = "100";
+  el("repaymentForm").requestSubmit();
+  await waitFor(() => el("transactionsList").textContent.includes("Repaid by Alex"));
   page("analytics");
   await (await import("../js/analytics.js")).mount();
   assert.match(el("analyticsExpenses").textContent, /12\.34/);

@@ -77,10 +77,12 @@
             ><button class="filter-button" data-filter="transfer">
               Transfers
             </button>
+            <button class="filter-button" data-filter="loans">Loans</button>
           </div>
         </section>
 
         <section class="transaction-section">
+          <p id="outstandingLoans" hidden></p>
           <div id="transactionsList" class="transactions-list"></div>
           <p id="transactionsEmpty" class="empty-message" hidden>
             No transactions yet. Add your first income or expense.
@@ -178,6 +180,25 @@
           <button class="primary-button save-button">Save</button>
         </form>
       </dialog>
+      <dialog id="repaymentDialog" class="transaction-dialog" aria-labelledby="repaymentTitle">
+        <form id="repaymentForm">
+          <div class="dialog-header">
+            <h2 id="repaymentTitle">Record repayment</h2>
+            <button type="button" id="closeRepayment" class="close-button" aria-label="Close">&times;</button>
+          </div>
+          <p id="repaymentHint"></p>
+          <div id="receivingFields" hidden>
+            <label for="receivingAccount">Where did you receive the money?</label>
+            <select id="receivingAccount"></select>
+          </div>
+          <label for="repaymentAmount">Repayment amount (LKR)</label>
+          <input id="repaymentAmount" type="number" min="0.01" step="0.01" required inputmode="decimal" />
+          <label for="repaymentDate">Date received</label>
+          <input id="repaymentDate" type="date" required />
+          <p id="repaymentError" class="form-error" role="alert"></p>
+          <button class="primary-button save-button">Save repayment</button>
+        </form>
+      </dialog>
       <dialog
         id="transactionDialog"
         class="transaction-dialog"
@@ -207,6 +228,7 @@
             <button type="button" class="type-button income" data-type="income">
               Income
             </button>
+            <button type="button" class="type-button expense" data-type="loan">Lend</button>
           </div>
 
           <label for="transactionAmount">Amount (LKR)</label>
@@ -219,9 +241,22 @@
             required
           />
 
+          <div id="loanFunding" hidden>
+            <label for="deductLoan">Deduct this loan from an account?</label>
+            <select id="deductLoan">
+              <option value="">Choose an option</option>
+              <option value="yes">Yes, deduct from an account</option>
+              <option value="no">No, I already lent this money</option>
+            </select>
+            <small id="priorLoanHint" hidden>Use this if your opening balance already reflects the loan. Only repayments will change your balances.</small>
+          </div>
           <label for="transactionAccount">Account</label>
           <select id="transactionAccount" required></select>
 
+          <div id="borrowerFields" hidden>
+            <label for="borrower">Who borrowed the money?</label>
+            <input id="borrower" maxlength="100" />
+          </div>
           <label for="transactionCategory">Category</label>
           <select id="transactionCategory" required></select>
 

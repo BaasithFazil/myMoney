@@ -393,7 +393,7 @@ test("every destination enforces direct launch authentication and renders with a
     if (file === "settings.html") {
       assert.equal(el("lockMinutes").value, "1");
       assert.equal(el("securityAction").value, "pin");
-      assert.match(el("version").textContent, /11\.0\.4/);
+      assert.match(el("version").textContent, /11\.1\.0/);
     }
     el("lockNow").click();
     assert.equal(el("workspace").hidden, true);

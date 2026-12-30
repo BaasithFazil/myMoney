@@ -34,9 +34,11 @@ for (const file of assets) {
   writeFileSync(join("dist", file), data);
 }
 const release = digest.digest("hex").slice(0, 16);
+const cachePrefix = worker.match(/mymoney-shell-v\d+-/)?.[0];
+if (!cachePrefix) throw Error("Missing service worker cache prefix.");
 writeFileSync(
   "dist/sw.js",
-  worker.replace("mymoney-shell-v19-", "mymoney-shell-v19-" + release + "-"),
+  worker.replace(cachePrefix, cachePrefix + release + "-"),
 );
 writeFileSync("dist/.nojekyll", "");
 console.log("Built MyMoney static release " + release + " in dist.");

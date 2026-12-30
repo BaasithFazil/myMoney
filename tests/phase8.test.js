@@ -16,7 +16,7 @@ import {
   saveTransfer,
   deleteTransfer,
   getAccountNetBalance,
-  updateAccountDetails,
+  updateAccountDetails, deleteAccount, calculateAccountBalance, recordRepayment, deleteTransaction, saveLoan,
 } from "../js/ledger.js";
 
 const goal = {
@@ -220,4 +220,68 @@ test("goal form, history and dashboard summary keep net, income and spending int
   assert.match(el("totalBalance").textContent, /100\.00/);
   for (const key of ["totalIncome", "totalExpenses"])
     assert.match(el(key).textContent, /0\.00/);
+});
+
+test("loans cannot exceed available funds even with concurrent submissions", async () => {
+  const goalId = await reset();
+  const loan = { id: "large", account_id: "funded", borrower: "Sam",
+    amount_minor: 2000000, date: "2025-03-01" };
+  await db.accounts.add({ id: "funded", type: "bank", opening_balance_minor: 1000000 });
+  await assert.rejects(saveLoan(db, loan), /Insufficient/);
+  await assert.rejects(saveLoan(db, { ...loan, account_id: "cc" }), /credit card/);
+  await post(goalId, 1000);
+  await assert.rejects(saveLoan(db, { ...loan, account_id: "cash", amount_minor: 9001 }), /Insufficient/);
+  const results = await Promise.allSettled(["first", "second"].map(id =>
+    saveLoan(db, { ...loan, id, amount_minor: 1000000 })));
+  assert.equal(results.filter(r => r.status === "fulfilled").length, 1);
+  assert.match(results.find(r => r.status === "rejected").reason.message, /Insufficient/);
+  assert.equal(await db.transactions.count(), 1);
+});
+
+test("account corrections, deletion and partial loan repayments", async () => {
+  const goalId = await reset();
+  await post(goalId, 1000);
+  await assert.rejects(updateAccountDetails(db, "cash", {
+    ...accounts[0], opening_balance_minor: 999,
+  }), /reserved/);
+  await assert.rejects(deleteAccount(db, "cash"), /linked/);
+  const account = { id: "extra", archived: false, color: "#123456", type: "bank", name: "Extra", opening_balance_minor: 0 };
+  await db.accounts.add(account);
+  const loan = { id: "lent", account_id: account.id, borrower: "Sam",
+    type: "loan", amount_minor: 3000, date: "2025-03-01" };
+  await db.transactions.add(loan);
+  await updateAccountDetails(db, account.id, { ...account, opening_balance_minor: 5000 });
+  const corrected = await db.accounts.get(account.id);
+  await assert.rejects(deleteAccount(db, account.id), /linked/);
+  await assert.rejects(recordRepayment(db, loan.id, 500, "2025-02-28"), /predate/);
+  const partial = await recordRepayment(db, loan.id, 500, loan.date);
+  const rows = await db.transactions.toArray();
+  assert.equal(calculateAccountBalance(corrected, rows, []), 2500);
+  assert.equal(calculateAccountBalance({ ...corrected, type: "credit_card" }, rows, []), 7500);
+  await assert.rejects(recordRepayment(db, loan.id, 2501, loan.date), /exceeds/);
+  await assert.rejects(deleteTransaction(db, loan.id), /linked/);
+  const full = await recordRepayment(db, loan.id, 2500, loan.date);
+  assert.equal(calculateAccountBalance(corrected, await db.transactions.toArray(), []), 5000);
+  const { names, validate } = await import("../js/backup.js");
+  const { historySheet, importPlan } = await import("../js/history-files.js");
+  const data = Object.fromEntries(names.map(name => [name, []]));
+  data.accounts = [corrected];
+  data.settings = [{ key: "app", value: { schemaVersion: 2, currency: "LKR" } }];
+  await saveLoan(db, { ...loan, id: "prior", account_id: null, amount_minor: 2000000 });
+  assert.equal(calculateAccountBalance(corrected, await db.transactions.toArray(), []), 5000);
+  await assert.rejects(recordRepayment(db, "prior", 100, loan.date), /receiving account/);
+  const received = await recordRepayment(db, "prior", 100, loan.date, account.id);
+  assert.equal(calculateAccountBalance(corrected, await db.transactions.toArray(), []), 5100);
+  await assert.rejects(recordRepayment(db, "prior", 2000000, loan.date, "cash"), /exceeds/);
+  const complete = { ...data, transactions: await db.transactions.toArray() };
+  validate(complete);
+  const sheet = historySheet(complete).map(row => row.map(String));
+  const imported = importPlan(data, sheet).changes.transactions;
+  assert.equal(imported.length, 5);
+  assert.equal(imported.find(row => row.id === "prior").account_id, null);
+  await deleteTransaction(db, received);
+  await deleteTransaction(db, "prior");
+  for (const id of [partial, full, loan.id]) await deleteTransaction(db, id);
+  await deleteAccount(db, account.id);
+  assert.equal(await db.accounts.get(account.id), undefined);
 });

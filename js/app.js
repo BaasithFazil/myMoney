@@ -175,24 +175,27 @@ export async function mount(root = document) {
       const category = document.createElement("strong");
       category.textContent =
         transaction.route ||
+        (transaction.type === "loan" && "Lent to " + transaction.borrower) ||
+        (transaction.type === "repayment" && "Repaid by " + transaction.borrower) ||
         (transaction.recurring_id ? "Scheduled · " : "") +
           (categoryMap.get(transaction.category_id)?.name || "Uncategorised");
 
       const subtitle = document.createElement("small");
-      subtitle.textContent = `${accountMap.get(transaction.account_id)?.name || "Account"} · ${transaction.date}`;
+      const priorLoan = transaction.type === "loan" && transaction.account_id === null;
+      subtitle.textContent = `${priorLoan ? "No deduction" : accountMap.get(transaction.account_id)?.name || "Account"} · ${transaction.date}`;
 
       if (transaction.route) subtitle.textContent = transaction.date;
       details.append(category, subtitle);
 
       const amount = document.createElement("strong");
-      amount.className = `transaction-amount ${transaction.type}`;
+      amount.className = `transaction-amount ${transaction.loan_id ? "income" : transaction.type}`;
 
       const sign = transaction.route
         ? "⇄"
-        : transaction.type === "income"
+        : transaction.type === "income" || transaction.type === "repayment"
           ? "+"
           : "-";
-      amount.textContent = `${sign} ${formatMoney(transaction.amount_minor)}`;
+      amount.textContent = `${priorLoan ? "" : sign} ${formatMoney(transaction.amount_minor)}`;
 
       row.append(details, amount);
       container.appendChild(row);
